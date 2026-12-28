@@ -10,6 +10,7 @@ consentimento, parecer no modelo da empresa). Protótipo em um arquivo (`index.h
 - LGPD é central: consentimento do candidato, análise de expressões opcional, retenção e exclusão de dados. Não enfraqueça isso.
 - GitHub: usuário mudou de `mateusdesleal-ops` para `mateuslealpsi` (dez/2026); repositório `mateuslealpsi/Nuance`.
 - Login obrigatório para recrutadores; tela ADM (só o Mateus) aprova contas e escolhe o que fica liberado para todos. Dados por empresa no Supabase (ver README).
+- ADM: conta do Mateus (criada em 28/12/2026). Site URL do Supabase Auth já aponta para o site.
 - Plano futuro: vender para várias empresas, cada recrutador vê só os candidatos da própria empresa.
 - Demonstração: sala de Ana Souza; código de teste do candidato NU-7Q4K.
 
@@ -35,4 +36,4 @@ O Mateus usa mais de uma conta do Claude. As conversas não passam de uma conta 
 
 ## Pendências
 
-- Mateus precisa criar a conta dele primeiro (a 1ª conta vira ADM) e configurar no Supabase: Authentication → URL Configuration → Site URL = https://mateuslealpsi.github.io/Nuance/.
+- (nenhuma registrada)
