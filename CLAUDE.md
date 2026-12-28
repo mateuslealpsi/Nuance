@@ -9,6 +9,8 @@ consentimento, parecer no modelo da empresa). Protótipo em um arquivo (`index.h
 - Supabase: projeto `nuance` (São Paulo). Chaves de IA só nos segredos do Supabase.
 - LGPD é central: consentimento do candidato, análise de expressões opcional, retenção e exclusão de dados. Não enfraqueça isso.
 - GitHub: usuário mudou de `mateusdesleal-ops` para `mateuslealpsi` (dez/2026); repositório `mateuslealpsi/Nuance`.
+- Login obrigatório para recrutadores; tela ADM (só o Mateus) aprova contas e escolhe o que fica liberado para todos. Dados por empresa no Supabase (ver README).
+- Plano futuro: vender para várias empresas, cada recrutador vê só os candidatos da própria empresa.
 - Demonstração: sala de Ana Souza; código de teste do candidato NU-7Q4K.
 
 ## Sobre o Mateus e o jeito de trabalhar
@@ -33,5 +35,4 @@ O Mateus usa mais de uma conta do Claude. As conversas não passam de uma conta 
 
 ## Pendências
 
-- Supabase "nuance" reativado em 28/12/2026 (backup feito antes). Falta publicar de novo a função `nuance-ai` (aceita o endereço novo do site).
-- Área "Testes" (Big Five, DISC etc., sem entrevista) publicada; sem o Supabase funciona por código manual. Falta o ok do Mateus para criar a tabela `test_invites` + 5 funções e as respostas chegarem sozinhas.
+- Mateus precisa criar a conta dele primeiro (a 1ª conta vira ADM) e configurar no Supabase: Authentication → URL Configuration → Site URL = https://mateuslealpsi.github.io/Nuance/.

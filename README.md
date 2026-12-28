@@ -67,3 +67,13 @@ Indícios de emoção são hipóteses para orientar perguntas, nunca critério d
 - **EmotiEffLib** (ex-HSEmotion), modelo `enet_b0_8_va_mtl.onnx` em `assets/models/`, licença Apache-2.0 (ver `assets/models/LICENSE-EmotiEffLib.txt`). Usado sem alterações para reforçar a leitura de expressões, valência e ativação no navegador.
 - **MediaPipe Tasks Vision** (Google), licença Apache-2.0.
 - **ONNX Runtime Web** (Microsoft), licença MIT, carregado via jsDelivr.
+
+
+## Contas, ADM e dados na nuvem (dez/2026)
+
+- Recrutadores precisam de login (e-mail e senha, Supabase Auth). Quem se cadastra fica "aguardando aprovação"; o ADM aprova na tela **ADM**.
+- A primeira conta criada vira ADM automaticamente.
+- Na tela ADM: aprovar, bloquear, remover, tornar ADM; ligar/desligar áreas do menu, cada teste e cada recurso da entrevista (vale para todos os recrutadores; o ADM sempre vê tudo); nome da empresa.
+- Os dados (vagas, entrevistas, modelos, consentimentos, configurações, perfil cultural) ficam na tabela `registros`, separados por `empresa_id`; todos os aprovados da mesma empresa veem os mesmos dados. Pronto para várias empresas no futuro (tabela `empresas`).
+- Testes enviados ficam em `test_invites` (por empresa). O candidato não faz login: usa `nuance_get_test` e `nuance_submit_test`.
+- Tabelas novas: `empresas`, `perfis`, `config_empresa`, `registros`, `test_invites` (todas com RLS). Migração `nuance_contas_empresa_testes`.

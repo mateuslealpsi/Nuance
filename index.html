@@ -69,7 +69,7 @@ main{max-width:1240px;margin:0 auto;padding:24px 20px 80px}
 .btn.sm{min-height:36px;padding:6px 12px;font-size:13px;border-radius:10px}
 .btn.danger{border-color:#C2412D;color:#A3301E}
 label.f{display:block;font-weight:600;font-size:13px;margin-bottom:6px;color:var(--ink2)}
-input[type=text],input[type=number],textarea,select{width:100%;border:1px solid #D9D0C6;border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
+input[type=text],input[type=number],input[type=email],input[type=password],textarea,select{width:100%;border:1px solid #D9D0C6;border-radius:10px;padding:10px 12px;background:#fff;min-height:44px}
 textarea{min-height:110px;resize:vertical}
 input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid var(--terra);outline-offset:1px}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
@@ -260,6 +260,10 @@ body.cand .brand{pointer-events:none}
 .tx-fit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:10px;align-items:center;margin:10px 0;font-size:13px}.tx-fit span:last-child{text-align:right}
 .tx-scale{position:relative;height:28px;background:#F0EBE5;border-radius:99px}.tx-scale i{position:absolute;top:5px;width:18px;height:18px;border-radius:50%;transform:translateX(-50%)}
 @media(max-width:560px){.tx-fit{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tx-fit .tx-scale{grid-column:1/-1;grid-row:2}}
+.tx-auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:#F2EBE3;border-radius:12px;padding:4px;gap:4px}
+.tx-auth-tabs button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;color:var(--ink2);cursor:pointer}
+.tx-auth-tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+nav.main button[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -409,14 +413,15 @@ function seed(){
   const s = {templates:[defaultTemplate()],vagas:[vaga1],interviews:[ana,bruno],consents:[{id:'c1',iid:'i2',code:'NU-3H8M',candidato:'Bruno Lima',choice:'full',at:new Date(now-86400e3).toISOString(),versao:CONSENT_VERSION}],settings:{empresa:'Sua Empresa',contato:'rh@suaempresa.com.br',retencao:90,site:'https://mateuslealpsi.github.io/Nuance/'}};
   return s;
 }
-function load(){try{const r=localStorage.getItem('nuance_v1');if(!r)return null;const s=JSON.parse(r);
+function load(){try{const r=localStorage.getItem('nuance_v1');if(!r)return null;return norm(JSON.parse(r))}catch(e){return null}}
+function norm(s){try{
   if(!s.templates||!s.templates.length) s.templates=[defaultTemplate()];
   if(!s.vagas){s.vagas=[];s.interviews.forEach(i=>{let v=s.vagas.find(x=>x.nome===i.vaga);if(!v){v={id:'v'+(s.vagas.length+1)+'_'+Date.now(),nome:i.vaga,descricao:i.descricao||'',competencias:i.competencias.map(c=>({nome:c.nome,perguntas:[...(c.perguntas||[])]})),etapas:i.etapas||JSON.parse(JSON.stringify(DEFAULT_ETAPAS)),features:{...i.features},templateId:i.templateId||'t_padrao',createdAt:i.createdAt||Date.now()};s.vagas.push(v)}i.vagaId=v.id})}
   if(!s.settings.site||/mateusdesleal-ops\.github\.io/.test(s.settings.site)) s.settings.site='https://mateuslealpsi.github.io/Nuance/';
   s.interviews.forEach(i=>{if((i.id==='i1'&&i.code==='NU-7Q4K')||(i.id==='i2'&&i.code==='NU-3H8M'))i.demo=true});
   [...s.interviews,...s.vagas].forEach(o=>{if(o.features)FEATURES.forEach(f=>{if(o.features[f[0]]===undefined)o.features[f[0]]=true})});
   s.interviews.forEach(i=>i.competencias.forEach(c=>{if(c.nivel===undefined){c.nivel=c.nota>=4?'tem':c.nota===3?'melhorar':c.nota>0?'nao':null;c.sug=c.sug||null}}));return s}catch(e){return null}}
-function save(){try{localStorage.setItem('nuance_v1',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem(typeof cacheKey==='function'?cacheKey():'nuance_v1',JSON.stringify(S))}catch(e){}if(typeof cloudReady!=='undefined'&&cloudReady){clearTimeout(save._t);save._t=setTimeout(cloudPush,900)}}
 function cur(){return S.interviews.find(i=>i.id===curId)||(candRoom&&candRoom.id===curId?candRoom:null)}
 
 /* ---------- utils ---------- */
@@ -481,18 +486,19 @@ function isTestCand(){return /^#testes/.test(location.hash)}
 function isCand(){return location.hash==='#entrar'||isTestCand()}
 function candHome(){return isTestCand()?'tcand':'candidato'}
 function candLink(){return (S.settings.site||'').replace(/#.*$/,'')+'#entrar'}
-function applyMode(){document.body.classList.toggle('cand',isCand())}
+function applyMode(){document.body.classList.toggle('cand',isCand()||!(typeof cloudReady!=='undefined'&&cloudReady))}
 setTimeout(()=>{if(!isCand())purgeOldRecs()},4000);
-window.addEventListener('hashchange',()=>{applyMode();go(isCand()?candHome():'home')});
+window.addEventListener('hashchange',()=>{applyMode();if(isCand())go(candHome());else if(cloudReady)go('home');else if(!/access_token|type=/.test(location.hash))go(ME?'pendente':'login')});
 function go(v,id){
   if(isCand()&&!CAND_VIEWS.includes(v)) v=candHome();
+  else if(!isCand()){if(!cloudReady){if(!AUTH_VIEWS.includes(v))v=ME?'pendente':'login'}else{if(AUTH_VIEWS.includes(v))v='home';if(v==='adm'&&!isAdm())v='home';const a=VIEW_AREA[v];if(a&&!areaOn(a))v='home';if(!isAdm()&&(v==='sala'||v==='convite'))lockFeat(S.interviews.find(x=>x.id===(id||curId)))}}
   if(room&&v!=='sala') stopRoom();
   if(typeof candRT!=='undefined'&&candRT&&v!=='candsala') candStop();
   if(v==='nova'){if(id!=='edit')draft=null;id=undefined}
   view=v; if(id) curId=id;
   document.querySelectorAll('nav.main button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));
   window.scrollTo(0,0);
-  ({home:vHome,nova:vNova,convite:vConvite,candidato:vCandidato,aceite:vAceite,candsala:vCandSala,sala:vSala,parecer:vParecer,comparar:vComparar,lgpd:vLgpd,modelos:vModelos,vaga:vVaga,entrevistas:vEntrevistas,testes:vTestes,testerel:vTesteRel,tcand:vTCand,twelcome:vTWelcome,ttest:vTTest,tdone:vTDone}[v]||vHome)();
+  ({home:vHome,nova:vNova,convite:vConvite,candidato:vCandidato,aceite:vAceite,candsala:vCandSala,sala:vSala,parecer:vParecer,comparar:vComparar,lgpd:vLgpd,modelos:vModelos,vaga:vVaga,entrevistas:vEntrevistas,testes:vTestes,testerel:vTesteRel,tcand:vTCand,twelcome:vTWelcome,ttest:vTTest,tdone:vTDone,login:vLogin,pendente:vPendente,novasenha:vNovaSenha,carregando:vCarregando,adm:vAdm}[v]||vHome)();
 }
 
 /* ---------- splash ---------- */
@@ -527,11 +533,11 @@ function vHome(){
 
 /* ---------- VAGA (criar / editar) ---------- */
 let draft=null, vagaSelId=null;
-function newDraft(v){return v?{...JSON.parse(JSON.stringify(v))}:{id:null,nome:'',descricao:'',competencias:JSON.parse(JSON.stringify(DEFAULT_COMPS)),etapas:JSON.parse(JSON.stringify(DEFAULT_ETAPAS)),features:Object.fromEntries(FEATURES.map(f=>[f[0],true])),templateId:(S.templates.find(x=>x.padrao)||S.templates[0]).id}}
+function newDraft(v){return v?{...JSON.parse(JSON.stringify(v))}:{id:null,nome:'',descricao:'',competencias:JSON.parse(JSON.stringify(DEFAULT_COMPS)),etapas:JSON.parse(JSON.stringify(DEFAULT_ETAPAS)),features:Object.fromEntries(FEATURES.map(f=>[f[0],featOn(f[0])])),templateId:(S.templates.find(x=>x.padrao)||S.templates[0]).id}}
 function vNova(){
   if(!draft) draft=newDraft(null);
   const editing=!!draft.id;
-  const grp=(k,t)=>`<div class="card"><h3 style="margin-bottom:6px">${t}</h3>${FEATURES.filter(f=>f[3]===k).map(f=>`<div class="tg"><div><b style="font-size:14px">${f[1]}</b><div class="xs muted">${f[2]}</div></div><label class="switch"><input type="checkbox" data-ft="${f[0]}" ${draft.features[f[0]]?'checked':''} aria-label="${f[1]}"><span></span></label></div>`).join('')}</div>`;
+  const grp=(k,t)=>`<div class="card"><h3 style="margin-bottom:6px">${t}</h3>${FEATURES.filter(f=>f[3]===k&&featOn(f[0])).map(f=>`<div class="tg"><div><b style="font-size:14px">${f[1]}</b><div class="xs muted">${f[2]}</div></div><label class="switch"><input type="checkbox" data-ft="${f[0]}" ${draft.features[f[0]]?'checked':''} aria-label="${f[1]}"><span></span></label></div>`).join('')}</div>`;
   app.innerHTML=`
   <div class="row" style="margin-bottom:16px"><h1 style="flex:1">${editing?'Editar vaga':'Nova vaga'}</h1>${editing?`<button class="btn sm ghost" id="bCancel">Cancelar</button>`:''}</div>
   <div class="grid2" style="align-items:start">
@@ -1455,7 +1461,7 @@ const SB_URL='https://ouadwftwmwztluysjxol.supabase.co';
 const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im91YWR3ZnR3bXd6dGx1eXNqeG9sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQyNDUyMDAsImV4cCI6MjEwOTgyMTIwMH0.wkNVF6brvPQ1VJLmzwtffJ027v-N-6AwTPjHrQ-ls3I';
 const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
 let sbP=null, candRoom=null, candRT=null;
-function getSb(){if(!sbP)sbP=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(m=>m.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}})).catch(e=>{sbP=null;throw e});return sbP}
+function getSb(){if(!sbP)sbP=import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(m=>m.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'nuance_auth'}})).catch(e=>{sbP=null;throw e});return sbP}
 function withTimeout(p,ms){return Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))])}
 async function rpc(fn,args){const sb=await withTimeout(getSb(),8000);const {data,error}=await withTimeout(sb.rpc(fn,args),8000);if(error)throw error;return data}
 async function publishRoom(i){await rpc('nuance_upsert_room',{p_code:i.code,p_vaga:i.vaga,p_empresa:S.settings.empresa,p_nome:i.candidato,p_analise:!!i.features.ekman,p_gravacao:!!i.features.gravacao,p_retencao:S.settings.retencao,p_contato:S.settings.contato,p_video:!!i.features.video});i.online=true;save()}
@@ -2035,7 +2041,7 @@ function vLgpd(){
   app.innerHTML=`<div class="row" style="margin-bottom:16px"><h1>Configurações e LGPD</h1></div>
   <div class="grid2" style="align-items:start">
     <div class="card stack"><h3>Sua empresa</h3><p class="xs muted" style="margin:-6px 0 0">Esses dados aparecem para o candidato no convite e no termo de aceite.</p>
-      <div><label class="f" for="sE">Empresa</label><input id="sE" type="text" value="${esc(st.empresa)}"></div>
+      <div><label class="f" for="sE">Empresa</label><input id="sE" type="text" value="${esc(st.empresa)}" ${cloudReady&&!isAdm()?'readonly title="Só o administrador muda o nome da empresa"':''}></div>
       <div><label class="f" for="sC">E-mail para pedidos do titular</label><input id="sC" type="text" value="${esc(st.contato)}"></div>
       <div><label class="f" for="sS">Endereço do site (para o link do candidato)</label><input id="sS" type="text" value="${esc(st.site||'')}" placeholder="https://mateuslealpsi.github.io/Nuance/"></div>
       <div><label class="f" for="sR">Retenção (dias)</label><input id="sR" type="number" min="1" max="365" step="1" value="${esc(st.retencao)}"></div>
@@ -2094,7 +2100,6 @@ function txParseManual(s){
   if(!/^[bdjmkf]+$/.test(t)) throw 0; if(body.slice(-2)!==txChk(p[0]+'.'+p[1]+'.'+pay)) throw 1;
   return {code:p[0], t, payload:t+'.'+pay};
 }
-function txKey(){if(!S.settings.testKey){const a=new Uint8Array(18);crypto.getRandomValues(a);S.settings.testKey=[...a].map(x=>x.toString(16).padStart(2,'0')).join('');save()}return S.settings.testKey}
 function txList(){if(!S.tests)S.tests=[];return S.tests}
 function txLink(x){return (S.settings.site||'').replace(/#.*$/,'')+'#testes/'+x.code+'/'+x.t+(x.show?'r':'')}
 function txMsg(x){
@@ -2152,11 +2157,17 @@ function txRep(r,mine){
 
 /* ----- recrutador: lista, envio, cultura ----- */
 let txLast=null, txSyncing=false;
+function txRow(r){return {code:r.code,nome:r.candidato||r.nome||'',vaga:r.vaga||'',t:r.tests,show:!!r.show_result,createdAt:Date.parse(r.created_at),status:r.result?'respondido':'aguardando',online:true,result:r.result,resultAt:r.result_at,resultName:r.result_nome||''}}
 async function txSync(){
-  if(txSyncing)return; const pend=txList().filter(x=>x.status!=='respondido'&&x.online); if(!pend.length)return;
-  txSyncing=true; let changed=false;
-  for(const x of pend.slice(0,30)){try{const r=await rpc('nuance_fetch_test_result',{p_code:x.code,p_key:txKey()});const row=r&&r[0];if(row&&row.result){x.result=row.result;x.resultAt=row.result_at;x.resultName=row.result_nome||'';x.status='respondido';changed=true}}catch(e){break}}
-  txSyncing=false; if(changed){save();if(view==='testes')vTestes();toast('Novos testes respondidos')}
+  if(txSyncing||!cloudReady)return; txSyncing=true;
+  try{const sb=await sbc();const {data,error}=await withTimeout(sb.from('test_invites').select('*').order('created_at',{ascending:false}),15000);if(error)throw error;
+    const key=L=>JSON.stringify(L.map(x=>[x.code,x.status]));
+    const before=key(txList()), newly=data.filter(r=>r.result&&!txList().some(x=>x.code===r.code&&x.status==='respondido')).length;
+    S.tests=data.map(txRow);
+    if(before!==key(S.tests)&&view==='testes'&&$('#txRows')){$('#txRows').innerHTML=txRowsHTML(S.tests);const c=$('#txCount');if(c){const d=S.tests.filter(x=>x.status==='respondido').length;c.textContent=`${S.tests.length} envio${S.tests.length===1?'':'s'} · ${d} respondido${d===1?'':'s'}`}}
+    if(newly&&txSync.ran)toast(newly===1?'Um teste novo foi respondido':newly+' testes novos foram respondidos');
+    txSync.ran=true;
+  }catch(e){}finally{txSyncing=false}
 }
 setInterval(()=>{if(!isCand()&&view==='testes')txSync()},60000);
 function vTestes(){
@@ -2172,7 +2183,7 @@ function vTestes(){
     <div><label class="f" for="txN">Nome do candidato</label><input type="text" id="txN" placeholder="Ex.: Mariana Souza"></div>
     <div><label class="f" for="txC">Código de acesso</label><input type="text" id="txC" maxlength="20" placeholder="Ex.: MARIANA01" style="text-transform:uppercase;font-weight:800;letter-spacing:1px"><div class="xs muted" style="margin-top:4px">Você escolhe: de 3 a 20 letras ou números, sem espaços.</div></div>
     <div><label class="f" for="txV">Vaga (opcional)</label><input type="text" id="txV" list="txVl" placeholder="Escolha uma vaga ou escreva"><datalist id="txVl">${vagas.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
-    <div><label class="f">Testes</label><div class="tx-checks">${TXO.split('').map(t=>`<label class="tx-chk" for="txT-${t}"><input type="checkbox" id="txT-${t}" ${p.t.includes(t)?'checked':''}><span><b>${TXT[t].l}</b><br><span class="xs muted">${TXT[t].c} perguntas · ${TXT[t].m} min</span></span></label>`).join('')}</div></div>
+    <div><label class="f">Testes</label><div class="tx-checks">${TXO.split('').filter(testOn).map(t=>`<label class="tx-chk" for="txT-${t}"><input type="checkbox" id="txT-${t}" ${p.t.includes(t)?'checked':''}><span><b>${TXT[t].l}</b><br><span class="xs muted">${TXT[t].c} perguntas · ${TXT[t].m} min</span></span></label>`).join('')}</div></div>
     <label class="tx-chk" for="txS"><input type="checkbox" id="txS" ${p.s?'checked':''}><span><b>Mostrar ao candidato um resumo do próprio resultado</b><br><span class="xs muted">Big Five, DISC, motivadores e fit cultural. Conhecimentos e julgamento ficam só no seu relatório.</span></span></label>
     <p id="txErr" class="small" style="color:#A3301E;min-height:18px;margin:0"></p>
     <button class="btn primary" id="txGo">${icon('plus')} Gerar convite</button>
@@ -2180,7 +2191,7 @@ function vTestes(){
   <section class="card stack" id="txOut">${txLast?txOutHTML(txLast):`<h2>Como funciona</h2><div class="stack small"><div><b>1. Monte o envio.</b> Escolha os testes e crie um código para o candidato.</div><div><b>2. Envie a mensagem.</b> O convite traz o link e o código; o candidato responde no celular ou no computador, sem criar conta.</div><div><b>3. Veja o relatório.</b> Quando ele terminar, o status muda para “Respondido” e o relatório fica nesta página.</div></div><div class="hl small" style="margin-top:6px">Antes de usar o Fit cultural, defina o perfil da empresa no fim desta página.</div>`}</section>
   </div>
   <section class="card" style="margin-top:16px">
-    <div class="row" style="margin-bottom:6px"><h2>Enviados</h2><span class="pill gray">${L.length} envio${L.length===1?'':'s'} · ${done} respondido${done===1?'':'s'}</span><span class="spacer"></span><input type="text" id="txQ" placeholder="Buscar por nome, código ou vaga" style="max-width:260px;min-height:38px"><button class="btn sm ghost" id="txRef">${icon('refresh')} Atualizar</button><button class="btn sm ghost" id="txMan">Registrar código manual</button></div>
+    <div class="row" style="margin-bottom:6px"><h2>Enviados</h2><span class="pill gray" id="txCount">${L.length} envio${L.length===1?'':'s'} · ${done} respondido${done===1?'':'s'}</span><span class="spacer"></span><input type="text" id="txQ" placeholder="Buscar por nome, código ou vaga" style="max-width:260px;min-height:38px"><button class="btn sm ghost" id="txRef">${icon('refresh')} Atualizar</button><button class="btn sm ghost" id="txMan">Registrar código manual</button></div>
     <div id="txRows">${txRowsHTML(L)}</div>
   </section>
   <details class="card" style="margin-top:16px" ${S.cult?'':'open'}><summary><b>Perfil cultural da empresa</b> <span class="small muted">— usado no teste de Fit cultural</span></summary>
@@ -2198,34 +2209,39 @@ function vTestes(){
 }
 function txRowsHTML(L){
   if(!L.length)return '<p class="muted">Nenhum envio ainda. Monte o primeiro ao lado.</p>';
-  return L.map(x=>`<div class="list-item"><span class="avatar">${esc(initials(x.nome))}</span><div style="flex:1;min-width:200px"><b>${esc(x.nome)}</b> ${x.status==='respondido'?`<span class="pill ok">Respondido ${esc(txDate(x.resultAt))}</span>`:x.online?'<span class="pill gray">Aguardando</span>':'<span class="pill warn">Aguardando (código manual)</span>'}
+  return L.map(x=>`<div class="list-item"><span class="avatar">${esc(initials(x.nome))}</span><div style="flex:1;min-width:200px"><b>${esc(x.nome)}</b> ${x.status==='respondido'?`<span class="pill ok">Respondido ${esc(txDate(x.resultAt))}</span>`:'<span class="pill gray">Aguardando</span>'}
     <div class="small muted">Código ${esc(x.code)}${x.vaga?' · '+esc(x.vaga):''} · ${esc(x.t.split('').map(t=>TXT[t].n).join(', '))} · enviado em ${esc(txDate(x.createdAt))}</div></div>
-    <div class="row" style="gap:6px">${x.status==='respondido'?`<button class="btn sm dark" data-go="testerel" data-id="${esc(x.code)}">Ver relatório</button>`:x.online?'':`<button class="btn sm primary" onclick="txPublish('${esc(x.code)}')">Publicar de novo</button>`}<button class="btn sm ghost" onclick="copy(txMsg(txList().find(y=>y.code==='${esc(x.code)}')))">${icon('copy')} Convite</button><button class="btn sm ghost" onclick="txDelete('${esc(x.code)}')">Excluir</button></div></div>`).join('');
+    <div class="row" style="gap:6px">${x.status==='respondido'?`<button class="btn sm dark" data-go="testerel" data-id="${esc(x.code)}">Ver relatório</button>`:''}<button class="btn sm ghost" onclick="copy(txMsg(txList().find(y=>y.code==='${esc(x.code)}')))">${icon('copy')} Convite</button><button class="btn sm ghost" onclick="txDelete('${esc(x.code)}')">Excluir</button></div></div>`).join('');
 }
 function txOutHTML(x){return `<h2>Convite pronto para ${esc(x.nome.split(' ')[0])}</h2>${x.online?'':'<div class="hl small" style="background:var(--warn-l)">O servidor de respostas ainda está desligado. O candidato consegue responder normalmente, mas no fim recebe um código para te mandar; cole esse código em “Registrar código manual”.</div>'}
   <label class="f" for="txMsg">Mensagem para enviar por e-mail ou WhatsApp</label><textarea id="txMsg" rows="12" readonly>${esc(txMsg(x))}</textarea>
   <div class="row"><button class="btn primary" id="txCopy">${icon('copy')} Copiar mensagem</button><button class="btn ghost" id="txCopyL">Copiar só o link</button></div>
   <p class="xs muted">Revise a mensagem antes de enviar. Nada é enviado automaticamente ao candidato.</p>`}
-async function txPublishRow(x){await rpc('nuance_upsert_test',{p_code:x.code,p_key:txKey(),p_tests:x.t,p_show:!!x.show,p_empresa:S.settings.empresa,p_nome:(x.nome||'').split(' ')[0],p_contato:S.settings.contato,p_retencao:+S.settings.retencao||90});x.online=true}
-async function txPublish(code){const x=txList().find(y=>y.code===code);if(!x)return;try{await txPublishRow(x);save();toast('Convite publicado');vTestes()}catch(e){toast(e&&e.message==='code_taken'?'Esse código já está em uso em outro computador. Exclua e crie com outro código.':'Ainda sem conexão com o servidor.')}}
 async function txCreate(){
-  const nome=$('#txN').value.trim(), code=$('#txC').value.trim().toUpperCase(), vaga=$('#txV').value.trim(), t=TXO.split('').filter(x=>$('#txT-'+x).checked).join(''), show=$('#txS').checked, err=$('#txErr');
+  const nome=$('#txN').value.trim(), code=$('#txC').value.trim().toUpperCase(), vaga=$('#txV').value.trim(), t=TXO.split('').filter(x=>$('#txT-'+x)&&$('#txT-'+x).checked).join(''), show=$('#txS').checked, err=$('#txErr');
   if(!nome)return err.textContent='Informe o nome do candidato.';
   if(!/^[A-Z0-9]{3,20}$/.test(code))return err.textContent='O código deve ter de 3 a 20 letras ou números, sem espaços nem acentos.';
   if(!t)return err.textContent='Escolha pelo menos um teste.';
-  if(txList().some(x=>x.code===code))return err.textContent='Você já usou o código '+code+'. Escolha outro.';
-  const x={code,nome,vaga,t,show,createdAt:Date.now(),status:'aguardando',online:false};
-  const btn=$('#txGo');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Publicando…';
-  try{await txPublishRow(x)}catch(e){if(e&&String(e.message).includes('code_taken')){btn.disabled=false;btn.innerHTML=icon('plus')+' Gerar convite';return err.textContent='O código '+code+' já está em uso. Escolha outro.'}}
-  txList().push(x);S.settings.txPrefs={t,s:show};save();txLast=x;vTestes();
+  if(txList().some(x=>x.code===code))return err.textContent='O código '+code+' já foi usado. Escolha outro.';
+  const btn=$('#txGo');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Salvando…';
+  const r=Math.min(365,Math.max(1,+S.settings.retencao||90));
+  try{const sb=await sbc();const {error}=await withTimeout(sb.from('test_invites').insert({code,tests:t,show_result:show,empresa:S.settings.empresa,nome:nome.split(' ')[0],candidato:nome,vaga,contato:S.settings.contato,retencao:r,expires_at:new Date(Date.now()+Math.max(r,30)*864e5).toISOString()}),15000);if(error)throw error}
+  catch(e){btn.disabled=false;btn.innerHTML=icon('plus')+' Gerar convite';err.textContent=e&&e.code==='23505'?'O código '+code+' já está em uso. Escolha outro.':'Não consegui salvar agora. Confira a internet e tente de novo.';return}
+  const x={code,nome,vaga,t,show,createdAt:Date.now(),status:'aguardando',online:true};
+  txList().unshift(x);S.settings.txPrefs={t,s:show};save();txLast=x;vTestes();
 }
-function txDelete(code){confirmBox('Excluir o envio '+code+'? As respostas também serão apagadas do servidor.','Excluir',async()=>{try{await rpc('nuance_delete_test',{p_code:code,p_key:txKey()})}catch(e){}S.tests=txList().filter(x=>x.code!==code);if(txLast&&txLast.code===code)txLast=null;save();toast('Envio excluído');vTestes()})}
+function txDelete(code){confirmBox('Excluir o envio '+code+'? As respostas também serão apagadas.','Excluir',async()=>{try{const sb=await sbc();const {error}=await sb.from('test_invites').delete().eq('code',code);if(error)throw error}catch(e){toast('Não consegui excluir agora. Tente de novo.');return}S.tests=txList().filter(x=>x.code!==code);if(txLast&&txLast.code===code)txLast=null;save();toast('Envio excluído');vTestes()})}
 function txManualModal(){
   modal(`<h3>Registrar código manual</h3><p class="small muted">Use quando o candidato não conseguiu enviar pela internet e mandou o código que apareceu na tela.</p><label class="f" for="txMI">Código recebido</label><textarea id="txMI" rows="3" placeholder="MARIANA01.BDJ.7K2Q…"></textarea><p id="txME" class="small" style="color:#A3301E;min-height:18px"></p><div class="row"><span class="spacer"></span><button class="btn ghost" data-m="no">Cancelar</button><button class="btn primary" data-m="ok">Registrar</button></div>`,b=>{
     b.querySelector('[data-m=no]').onclick=closeModal;
-    b.querySelector('[data-m=ok]').onclick=()=>{let r;try{r=txParseManual($('#txMI').value)}catch(e){$('#txME').textContent=e===1?'O código parece incompleto ou com algum caractere trocado.':'Código não reconhecido.';return}
-      let x=txList().find(y=>y.code===r.code);if(!x){x={code:r.code,nome:'Candidato '+r.code,vaga:'',t:r.t,show:false,createdAt:Date.now(),online:false};txList().push(x)}
-      Object.assign(x,{result:r.payload,resultAt:new Date().toISOString(),status:'respondido'});save();closeModal();go('testerel',r.code)}});
+    b.querySelector('[data-m=ok]').onclick=async()=>{let r;try{r=txParseManual($('#txMI').value)}catch(e){$('#txME').textContent=e===1?'O código parece incompleto ou com algum caractere trocado.':'Código não reconhecido.';return}
+      let x=txList().find(y=>y.code===r.code); const at=new Date().toISOString();
+      try{const sb=await sbc();let q;
+        if(x)q=sb.from('test_invites').update({result:r.payload,result_at:at,result_nome:x.nome}).eq('code',r.code);
+        else q=sb.from('test_invites').insert({code:r.code,tests:r.t,nome:'Candidato',candidato:'Candidato '+r.code,empresa:S.settings.empresa,contato:S.settings.contato,retencao:Math.min(365,Math.max(1,+S.settings.retencao||90)),result:r.payload,result_at:at,expires_at:new Date(Date.now()+(+S.settings.retencao||90)*864e5).toISOString()});
+        const {error}=await q;if(error)throw error}catch(e){$('#txME').textContent='Não consegui salvar agora. Confira a internet e tente de novo.';return}
+      if(!x){x={code:r.code,nome:'Candidato '+r.code,vaga:'',t:r.t,show:false,createdAt:Date.now(),online:true};txList().unshift(x)}
+      Object.assign(x,{result:r.payload,resultAt:at,status:'respondido'});save();closeModal();go('testerel',r.code)}});
 }
 function vTesteRel(){
   const x=txList().find(y=>y.code===curId); if(!x||!x.result)return go('testes');
@@ -2327,7 +2343,182 @@ async function vTDone(){
     $('#txRetry').onclick=()=>vTDone(); $('#txCopyR').onclick=()=>copy(code);}
 }
 
-applyMode(); go(isCand()?candHome():'home');
+
+/* ---------- contas, ADM e dados na nuvem ---------- */
+var ME=null, CFG={}, EMP=null, cloudReady=false, clSent={}, clPushing=false, clErrShown=false;
+const AREAS=[['nova','Nova vaga'],['entrevistas','Entrevistas'],['testes','Testes'],['comparar','Comparar'],['modelos','Modelos'],['lgpd','Configurações']];
+const VIEW_AREA={nova:'nova',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas',entrevistas:'entrevistas',testes:'testes',testerel:'testes',comparar:'comparar',modelos:'modelos',lgpd:'lgpd'};
+const AUTH_VIEWS=['login','pendente','novasenha','carregando'];
+const CL_COLS=[['templates','modelo'],['vagas','vaga'],['interviews','entrevista'],['consents','consentimento']];
+const SAFE_PULL=['home','entrevistas','comparar','vaga','testes','adm'];
+function isAdm(){return !!(ME&&ME.papel==='adm'&&ME.situacao==='aprovado')}
+function areaOn(a){return isAdm()||!(CFG.areas&&CFG.areas[a]===false)}
+function testOn(t){return isAdm()||!(CFG.testes&&CFG.testes[t]===false)}
+function featOn(k){return isAdm()||!(CFG.recursos&&CFG.recursos[k]===false)}
+function lockFeat(o){if(o&&o.features&&!isAdm())FEATURES.forEach(f=>{if(!featOn(f[0]))o.features[f[0]]=false})}
+function siteBase(){return location.origin+location.pathname}
+async function sbc(){return withTimeout(getSb(),10000)}
+function cacheKey(){return cloudReady&&EMP?'nuance_cloud_'+EMP.id:'nuance_v1'}
+
+function clSnap(s){
+  const m={};
+  for(const [col,tipo] of CL_COLS)(s[col]||[]).forEach(o=>{if(!o.id)o.id=tipo[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,6);m[tipo+'|'+o.id]=JSON.stringify(o)});
+  const st={...s.settings};delete st.testKey;m['ajustes|main']=JSON.stringify(st);
+  if(s.cult)m['cultura|main']=JSON.stringify({v:s.cult});
+  return m;
+}
+async function cloudPush(){
+  if(!cloudReady)return; if(clPushing){save._again=true;return}
+  clPushing=true; save._t=null;
+  try{
+    const sb=await sbc(), snap=clSnap(S), up=[], del={};
+    for(const k in snap)if(clSent[k]!==snap[k]){const [tipo,id]=k.split('|');up.push({empresa_id:EMP.id,tipo,id,dados:JSON.parse(snap[k]),updated_at:new Date().toISOString(),updated_by:ME.uid})}
+    for(const k in clSent)if(!(k in snap)){const [tipo,id]=k.split('|');(del[tipo]=del[tipo]||[]).push(id)}
+    for(let i=0;i<up.length;i+=50){const {error}=await withTimeout(sb.from('registros').upsert(up.slice(i,i+50),{onConflict:'empresa_id,tipo,id'}),15000);if(error)throw error}
+    for(const t in del){const {error}=await withTimeout(sb.from('registros').delete().eq('tipo',t).in('id',del[t]),15000);if(error)throw error}
+    clSent=snap; clErrShown=false;
+    if(isAdm()&&S.settings.empresa&&EMP.nome!==S.settings.empresa){const {error}=await sb.from('empresas').update({nome:S.settings.empresa}).eq('id',EMP.id);if(!error)EMP.nome=S.settings.empresa}
+  }catch(e){if(!clErrShown){clErrShown=true;toast('Sem conexão com a nuvem: as alterações ficam neste computador e são enviadas assim que a conexão voltar.')}}
+  finally{clPushing=false;if(save._again){save._again=false;cloudPush()}}
+}
+function clDirty(){return !!save._t||clPushing}
+async function cloudPull(first){
+  const sb=await sbc(); const {data,error}=await withTimeout(sb.from('registros').select('tipo,id,dados'),15000); if(error)throw error;
+  if(!data.length&&first){
+    const local=load()||seed(); if(EMP.nome&&EMP.nome!=='Sua Empresa')local.settings.empresa=EMP.nome;
+    S=local; clSent={}; cloudReady=true; await cloudPush(); return true;
+  }
+  const s={templates:[],vagas:[],interviews:[],consents:[],settings:{empresa:EMP.nome||'Sua Empresa',contato:'',retencao:90,site:siteBase()}};
+  for(const r of data){const c=CL_COLS.find(x=>x[1]===r.tipo);if(c)s[c[0]].push(r.dados);else if(r.tipo==='ajustes')Object.assign(s.settings,r.dados);else if(r.tipo==='cultura')s.cult=r.dados.v}
+  const by=k=>(a,b)=>(a[k]||0)-(b[k]||0); s.vagas.sort(by('createdAt')); s.interviews.sort(by('createdAt'));
+  if(EMP.nome&&EMP.nome!=='Sua Empresa')s.settings.empresa=EMP.nome;
+  const n=norm(s); if(!n)throw new Error('dados');
+  n.tests=S.tests||[]; const before=JSON.stringify(clSnap(S)); S=n; clSent=clSnap(S);
+  try{localStorage.setItem(cacheKey(),JSON.stringify(S))}catch(e){}
+  return before!==JSON.stringify(clSent);
+}
+async function cloudRefresh(){
+  if(!cloudReady||clDirty()||!SAFE_PULL.includes(view))return;
+  try{const ch=await cloudPull(false);await txSync();if(ch&&SAFE_PULL.includes(view)&&view!=='testes'&&!document.querySelector('input:focus,textarea:focus'))go(view,curId)}catch(e){}
+}
+setInterval(cloudRefresh,60000);
+window.addEventListener('focus',()=>setTimeout(cloudRefresh,300));
+
+function renderNav(){
+  const nav=document.querySelector('nav.main'); if(!nav)return;
+  nav.querySelectorAll('button[data-go]').forEach(b=>{const a=b.dataset.go;b.hidden=a!=='home'&&a!=='adm'&&!areaOn(a)});
+  let adm=nav.querySelector('[data-go=adm]');
+  if(isAdm()&&!adm){adm=document.createElement('button');adm.dataset.go='adm';nav.appendChild(adm)}
+  if(adm){adm.hidden=!isAdm();adm.innerHTML='ADM'+(renderNav.pend?` <span class="pill terra" style="padding:1px 7px">${renderNav.pend}</span>`:'')}
+  let out=nav.querySelector('#navSair');
+  if(!out){out=document.createElement('button');out.id='navSair';out.onclick=()=>confirmBox('Sair da Nuance neste computador?','Sair',async()=>{try{const sb=await sbc();await sb.auth.signOut()}catch(e){}cloudReady=false;ME=null;applyMode();go('login')});nav.appendChild(out)}
+  out.textContent='Sair'; out.title=ME?(ME.nome||ME.email):'';
+}
+async function authBoot(){
+  go('carregando');
+  try{
+    const sb=await sbc();
+    sb.auth.onAuthStateChange((ev)=>{if(ev==='PASSWORD_RECOVERY')setTimeout(()=>go('novasenha'),0);if(ev==='SIGNED_OUT'&&cloudReady){cloudReady=false;ME=null;applyMode();go('login')}});
+    const {data}=await withTimeout(sb.auth.getSession(),10000);
+    if(/type=recovery/.test(location.hash))return go('novasenha');
+    if(data&&data.session)await afterLogin(); else go('login');
+  }catch(e){app.innerHTML=`<div class="card stack" style="max-width:460px;margin:40px auto;text-align:center"><h2>Sem conexão</h2><p class="muted">Não consegui falar com o servidor da Nuance. Confira a internet e tente de novo.</p><button class="btn primary" onclick="authBoot()">Tentar de novo</button></div>`}
+}
+async function afterLogin(){
+  const sb=await sbc(); const {data:{user}}=await withTimeout(sb.auth.getUser(),10000); if(!user)return go('login');
+  const {data:p,error}=await sb.from('perfis').select('*').eq('id',user.id).maybeSingle(); if(error)throw error;
+  ME={...(p||{situacao:'pendente',papel:'recrutador'}),email:user.email,uid:user.id};
+  if(/access_token|type=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  if(ME.situacao!=='aprovado')return go('pendente');
+  const [e,c]=await Promise.all([sb.from('empresas').select('*').maybeSingle(),sb.from('config_empresa').select('config').maybeSingle()]);
+  EMP=e.data; CFG=(c.data&&c.data.config)||{}; if(!EMP)throw new Error('empresa');
+  await cloudPull(true); cloudReady=true;
+  if(isAdm()){const {count}=await sb.from('perfis').select('id',{count:'exact',head:true}).eq('situacao','pendente');renderNav.pend=count||0}
+  applyMode(); renderNav(); txSync(); go('home');
+}
+function authCard(inner){return `<div class="card stack" style="max-width:440px;margin:32px auto;padding:28px"><div style="display:flex;align-items:center;gap:10px;justify-content:center"><div style="width:46px">${logoSVG('auClip'+Math.random().toString(36).slice(2,6))}</div><b style="font-size:26px;letter-spacing:-.5px">nuance</b></div>${inner}</div>`}
+function vCarregando(){app.innerHTML=authCard('<p class="muted" style="text-align:center"><span class="spin"></span> Carregando…</p>')}
+function vLogin(){
+  const mode=vLogin.mode||'entrar';
+  app.innerHTML=authCard(`
+    <div class="tx-auth-tabs" role="tablist"><button role="tab" aria-selected="${mode==='entrar'}" data-am="entrar">Entrar</button><button role="tab" aria-selected="${mode==='criar'}" data-am="criar">Criar conta</button></div>
+    ${mode==='esqueci'?`<h2 style="font-size:20px">Recuperar senha</h2><p class="small muted">Digite seu e-mail. Enviaremos um link para você criar uma senha nova.</p>`:mode==='criar'?`<p class="small muted" style="margin:0">Para recrutadores. Depois do cadastro, o administrador precisa aprovar seu acesso.</p><div><label class="f" for="auN">Seu nome</label><input id="auN" type="text" autocomplete="name"></div>`:''}
+    <div><label class="f" for="auE">E-mail</label><input id="auE" type="email" autocomplete="email" value="${esc(vLogin.email||'')}"></div>
+    ${mode!=='esqueci'?`<div><label class="f" for="auP">Senha</label><input id="auP" type="password" autocomplete="${mode==='criar'?'new-password':'current-password'}" ${mode==='criar'?'placeholder="Pelo menos 8 caracteres"':''}></div>`:''}
+    <p id="auMsg" class="small" style="min-height:18px;margin:0;color:#A3301E"></p>
+    <button class="btn primary" id="auGo" style="width:100%">${mode==='entrar'?'Entrar':mode==='criar'?'Criar conta':'Enviar link'}</button>
+    ${mode==='entrar'?'<button class="btn ghost sm" id="auEsq" style="align-self:center">Esqueci minha senha</button>':mode==='esqueci'?'<button class="btn ghost sm" data-am="entrar" style="align-self:center">← Voltar para entrar</button>':''}`);
+  app.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{vLogin.email=$('#auE').value;vLogin.mode=b.dataset.am;vLogin()});
+  if($('#auEsq'))$('#auEsq').onclick=()=>{vLogin.email=$('#auE').value;vLogin.mode='esqueci';vLogin()};
+  const msg=(t,ok)=>{const m=$('#auMsg');m.textContent=t;m.style.color=ok?'var(--ok)':'#A3301E'};
+  const run=async()=>{
+    const email=$('#auE').value.trim().toLowerCase(), pw=$('#auP')?$('#auP').value:'', btn=$('#auGo'), lbl=btn.textContent;
+    if(!/^\S+@\S+\.\S+$/.test(email))return msg('Digite um e-mail válido.');
+    if(mode==='criar'&&$('#auN').value.trim().length<2)return msg('Digite seu nome.');
+    if(mode==='criar'&&pw.length<8)return msg('A senha precisa ter pelo menos 8 caracteres.');
+    if(mode==='entrar'&&!pw)return msg('Digite sua senha.');
+    btn.disabled=true;btn.innerHTML='<span class="spin"></span> Aguarde…';
+    try{
+      const sb=await sbc();
+      if(mode==='entrar'){const {error}=await sb.auth.signInWithPassword({email,password:pw});if(error)throw error;await afterLogin();return}
+      if(mode==='criar'){const {data,error}=await sb.auth.signUp({email,password:pw,options:{data:{nome:$('#auN').value.trim()},emailRedirectTo:siteBase()}});if(error)throw error;
+        if(data.session){await afterLogin();return}
+        vLogin.mode='entrar';vLogin.email=email;vLogin();msg('Conta criada! Enviamos um e-mail para '+email+'. Clique no link de confirmação (veja também o spam) e depois entre aqui.',true);return}
+      const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:siteBase()});if(error)throw error;msg('Se esse e-mail tiver conta, você vai receber o link em alguns minutos.',true);
+    }catch(e){
+      const t=String(e&&e.message||e);
+      msg(/Invalid login/i.test(t)?'E-mail ou senha incorretos.':/not confirmed/i.test(t)?'Confirme seu e-mail pelo link que enviamos (veja também o spam).':/already registered|already been registered/i.test(t)?'Esse e-mail já tem conta. Use "Entrar".':/rate limit|security purposes/i.test(t)?'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.':/password/i.test(t)&&/weak|short|least/i.test(t)?'Escolha uma senha mais forte.':'Não deu certo agora. Confira a internet e tente de novo.');
+    }finally{if(document.body.contains(btn)){btn.disabled=false;btn.textContent=lbl}}
+  };
+  $('#auGo').onclick=run; app.querySelectorAll('input').forEach(i=>i.addEventListener('keydown',e=>{if(e.key==='Enter')run()}));
+}
+function vNovaSenha(){
+  app.innerHTML=authCard(`<h2 style="font-size:20px">Criar senha nova</h2><div><label class="f" for="nsP">Senha nova</label><input id="nsP" type="password" autocomplete="new-password" placeholder="Pelo menos 8 caracteres"></div><p id="nsM" class="small" style="min-height:18px;margin:0;color:#A3301E"></p><button class="btn primary" id="nsGo" style="width:100%">Salvar senha</button>`);
+  $('#nsGo').onclick=async()=>{const pw=$('#nsP').value;if(pw.length<8){$('#nsM').textContent='A senha precisa ter pelo menos 8 caracteres.';return}
+    try{const sb=await sbc();const {error}=await sb.auth.updateUser({password:pw});if(error)throw error;toast('Senha atualizada');await afterLogin()}catch(e){$('#nsM').textContent='O link expirou ou não é válido. Peça um link novo em "Esqueci minha senha".'}};
+}
+function vPendente(){
+  const bloq=ME&&ME.situacao==='bloqueado';
+  app.innerHTML=authCard(`<h2 style="font-size:20px;text-align:center">${bloq?'Acesso bloqueado':'Cadastro recebido'}</h2><p class="muted" style="text-align:center">${bloq?'Seu acesso à Nuance foi bloqueado pelo administrador. Fale com ele se achar que é um engano.':'Olá'+(ME&&ME.nome?', '+esc(ME.nome.split(' ')[0]):'')+'! Seu acesso está aguardando a aprovação do administrador. Assim que ele aprovar, é só entrar de novo.'}</p>
+    <div class="row" style="justify-content:center">${bloq?'':'<button class="btn primary" id="pdR">Verificar de novo</button>'}<button class="btn ghost" id="pdS">Sair</button></div><p class="xs muted" style="text-align:center">${esc(ME&&ME.email||'')}</p>`);
+  if($('#pdR'))$('#pdR').onclick=async()=>{try{await afterLogin()}catch(e){toast('Sem conexão')}};
+  $('#pdS').onclick=async()=>{try{const sb=await sbc();await sb.auth.signOut()}catch(e){}ME=null;go('login')};
+}
+async function vAdm(){
+  if(!isAdm())return go('home');
+  app.innerHTML=`<div class="row" style="margin-bottom:16px"><h1>Administração</h1><span class="pill terra">Só você vê esta tela</span></div><div id="admBody"><p class="muted"><span class="spin"></span> Carregando…</p></div>`;
+  let users=[];
+  try{const sb=await sbc();const {data,error}=await sb.from('perfis').select('*').order('created_at');if(error)throw error;users=data||[];const c=await sb.from('config_empresa').select('config').maybeSingle();CFG=(c.data&&c.data.config)||CFG}
+  catch(e){$('#admBody').innerHTML='<div class="card">Não consegui carregar agora. <button class="btn sm ghost" onclick="vAdm()">Tentar de novo</button></div>';return}
+  if(view!=='adm')return;
+  renderNav.pend=users.filter(u=>u.situacao==='pendente').length; renderNav();
+  const pend=users.filter(u=>u.situacao==='pendente'), rest=users.filter(u=>u.situacao!=='pendente');
+  const sit={pendente:'<span class="pill warn">Aguardando aprovação</span>',aprovado:'<span class="pill ok">Aprovado</span>',bloqueado:'<span class="pill gray">Bloqueado</span>'};
+  const row=u=>{const me=u.id===ME.uid;return `<div class="list-item"><span class="avatar">${esc(initials(u.nome||u.email||'?'))}</span><div style="flex:1;min-width:200px"><b>${esc(u.nome||'(sem nome)')}</b> ${u.papel==='adm'?'<span class="pill terra">ADM</span>':''} ${sit[u.situacao]||''}<div class="small muted">${esc(u.email||'')} · desde ${esc(new Date(u.created_at).toLocaleDateString('pt-BR'))}</div></div>
+    <div class="row" style="gap:6px">${me?'<span class="small muted">Você</span>':`${u.situacao!=='aprovado'?`<button class="btn sm primary" data-ua="${u.id}" data-p="${u.papel}" data-s="aprovado">Aprovar</button>`:`<button class="btn sm ghost" data-ua="${u.id}" data-p="${u.papel}" data-s="bloqueado">Bloquear</button>`}${u.situacao==='aprovado'?`<button class="btn sm ghost" data-ua="${u.id}" data-p="${u.papel==='adm'?'recrutador':'adm'}" data-s="aprovado">${u.papel==='adm'?'Tirar ADM':'Tornar ADM'}</button>`:''}<button class="btn sm ghost" data-ur="${u.id}" data-n="${esc(u.nome||u.email)}">Remover</button>`}</div></div>`};
+  const sw=(grp,k,label,sub)=>{const on=!(CFG[grp]&&CFG[grp][k]===false);return `<div class="tg"><div><b style="font-size:14px">${esc(label)}</b>${sub?`<div class="xs muted">${esc(sub)}</div>`:''}</div><label class="switch"><input type="checkbox" data-cg="${grp}" data-ck="${k}" ${on?'checked':''} aria-label="${esc(label)}"><span></span></label></div>`};
+  $('#admBody').innerHTML=`
+  <section class="card" style="margin-bottom:16px"><div class="row" style="margin-bottom:6px"><h2>Recrutadores</h2><span class="pill gray">${users.length} conta${users.length===1?'':'s'}</span><span class="spacer"></span><button class="btn sm ghost" onclick="vAdm()">${icon('refresh')} Atualizar</button></div>
+    <p class="small muted">Os recrutadores criam a conta em ${esc(siteBase())} e aparecem aqui para você aprovar. Todos os aprovados veem os mesmos dados da empresa.</p>
+    ${pend.length?`<h3 style="margin-top:12px">Aguardando aprovação</h3>${pend.map(row).join('')}<h3 style="margin-top:16px">Contas</h3>`:''}${rest.map(row).join('')}</section>
+  <section class="card stack" style="margin-bottom:16px"><h2>O que os recrutadores veem</h2><p class="small muted" style="margin:0">Vale para todos os recrutadores. Você, como ADM, sempre vê tudo. As mudanças valem no próximo carregamento da Nuance de cada um.</p>
+    <div class="grid2" style="align-items:start">
+      <div class="card"><h3 style="margin-bottom:6px">Áreas do menu</h3>${AREAS.map(a=>sw('areas',a[0],a[1])).join('')}</div>
+      <div class="card"><h3 style="margin-bottom:6px">Testes</h3>${TXO.split('').map(t=>sw('testes',t,TXT[t].l,TXT[t].s)).join('')}</div>
+    </div>
+    <div class="grid2" style="align-items:start">${[['antes','Recursos antes da entrevista'],['durante','Recursos durante a entrevista'],['depois','Recursos depois da entrevista']].map(([k,t])=>`<div class="card"><h3 style="margin-bottom:6px">${t}</h3>${FEATURES.filter(f=>f[3]===k).map(f=>sw('recursos',f[0],f[1],f[2])).join('')}</div>`).join('')}</div>
+    <div class="row"><button class="btn primary" id="admSave">Salvar o que fica liberado</button><span class="small muted" id="admSt"></span></div></section>
+  <section class="card stack" style="max-width:560px"><h2>Empresa</h2><div><label class="f" for="admE">Nome da empresa (aparece para os candidatos)</label><input id="admE" type="text" value="${esc(EMP.nome||'')}"></div><div class="row"><button class="btn dark" id="admESave">Salvar nome</button></div></section>`;
+  app.querySelectorAll('[data-ua]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const sb=await sbc();const {error}=await sb.rpc('nuance_adm_usuario',{p_id:b.dataset.ua,p_papel:b.dataset.p,p_situacao:b.dataset.s});if(error)throw error;toast('Atualizado');vAdm()}catch(e){b.disabled=false;toast('Não deu certo agora. Tente de novo.')}});
+  app.querySelectorAll('[data-ur]').forEach(b=>b.onclick=()=>confirmBox('Remover a conta de '+b.dataset.n+'? A pessoa perde o acesso; os dados da empresa continuam.','Remover',async()=>{try{const sb=await sbc();const {error}=await sb.rpc('nuance_adm_remover',{p_id:b.dataset.ur});if(error)throw error;toast('Conta removida');vAdm()}catch(e){toast('Não deu certo agora. Tente de novo.')}}));
+  app.querySelectorAll('[data-cg]').forEach(i=>i.onchange=()=>{$('#admSt').textContent='Alterações não salvas'});
+  $('#admSave').onclick=async()=>{const cfg={areas:{},testes:{},recursos:{}};app.querySelectorAll('[data-cg]').forEach(i=>{cfg[i.dataset.cg][i.dataset.ck]=i.checked});
+    try{const sb=await sbc();const {error}=await sb.from('config_empresa').update({config:cfg,updated_at:new Date().toISOString()}).eq('empresa_id',EMP.id);if(error)throw error;CFG=cfg;$('#admSt').textContent='Salvo.';toast('Liberações salvas')}catch(e){toast('Não consegui salvar agora.')}};
+  $('#admESave').onclick=async()=>{const n=$('#admE').value.trim();if(n.length<2)return toast('Digite o nome da empresa.');
+    try{const sb=await sbc();const {error}=await sb.from('empresas').update({nome:n}).eq('id',EMP.id);if(error)throw error;EMP.nome=n;S.settings.empresa=n;save();toast('Nome salvo')}catch(e){toast('Não consegui salvar agora.')}};
+}
+
+applyMode(); if(isCand()) go(candHome()); else authBoot();
 </script>
 </body>
 </html>
