@@ -242,9 +242,11 @@ body.cand .brand{pointer-events:none}
 .tx-choices{display:grid;gap:8px}.tx-choices .tx-opt{text-align:left;font-weight:500;font-size:15px;padding:12px 14px}
 .tx-grid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
 .tx-pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch}.tx-pair em{align-self:center;font-style:normal;color:var(--muted);font-weight:700}
-.tx-bip{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;padding:8px 0;font-size:14px}
-.tx-bip span:last-child{text-align:right}.tx-dots{display:flex;gap:6px}.tx-dots .tx-opt{width:44px;min-height:44px;padding:0}
-@media(max-width:560px){.tx-likert{grid-template-columns:minmax(0,1fr)}.tx-bip{grid-template-columns:minmax(0,1fr)}.tx-bip span:last-child{text-align:left}.tx-pair{grid-template-columns:minmax(0,1fr)}.tx-pair em{justify-self:center}}
+.tx-bip{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:14px;row-gap:2px;align-items:center;padding:8px 0;font-size:14px}
+.tx-bip .tx-l{grid-column:1;grid-row:1}.tx-bip .tx-r{grid-column:3;grid-row:1;text-align:right}.tx-bip .tx-dots{grid-column:2;grid-row:1}.tx-bip .tx-leg{grid-column:2;grid-row:2}
+.tx-dots{display:flex;gap:6px}.tx-dots .tx-opt{width:44px;min-height:44px;padding:0}
+.tx-leg{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:600}
+@media(max-width:560px){.tx-likert{grid-template-columns:minmax(0,1fr)}.tx-bip{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:8px;align-items:end}.tx-bip .tx-l{grid-column:1;font-weight:600}.tx-bip .tx-r{grid-column:2;font-weight:600}.tx-bip .tx-dots{grid-column:1/-1;grid-row:2}.tx-bip .tx-dots .tx-opt{flex:1;width:auto}.tx-bip .tx-leg{grid-column:1/-1;grid-row:3;margin-top:-4px}.tx-pair{grid-template-columns:minmax(0,1fr)}.tx-pair em{justify-self:center}}
 .tx-prog{height:10px;background:#F0EBE5;border-radius:99px;overflow:hidden;margin-top:10px}.tx-prog i{display:block;height:100%;background:var(--terra);border-radius:99px;transition:width .3s}
 .tx-tcs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:12px}
 .tx-tc{background:var(--salmon-l);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column}
@@ -2151,7 +2153,7 @@ function txRep(r,mine){
   if(s.f){const cand=s.f;let c=mine?null:S.cult;if(c&&c.length<cand.length){c=c.slice();while(c.length<cand.length)c.push(3)}let fit=null;if(c)fit=100-cand.reduce((a,v,i)=>a+Math.abs(v-c[i]),0)/cand.length*25;
     if(!mine)k.push(['Fit cultural',fit===null?'Defina a cultura':Math.round(fit)+'%',fit===null?'perfil da empresa em Testes':'de proximidade com a empresa']);
     out.push(`<section class="card tx-sec"><h2>Fit cultural</h2><p class="small muted">${mine?'Onde você trabalha melhor em cada dimensão.':'Preferência do candidato (ponto escuro)'+(c?' e perfil da empresa (ponto laranja)':'')+' em cada dimensão.'}</p>
-    ${TXD.FIT.map((p,i)=>`<div class="tx-fit"><span>${esc(p[0])}</span><div class="tx-scale">${c?`<i style="left:${10+(c[i]-1)*20}%;background:var(--terra)"></i>`:''}<i style="left:${10+(cand[i]-1)*20}%;background:var(--ink);${c&&c[i]===cand[i]?'box-shadow:0 0 0 4px var(--salmon)':''}"></i></div><span>${esc(p[1])}</span></div>`).join('')}
+    ${TXD.FIT.map((p,i)=>`<div class="tx-fit"><span>${esc(p[0])}</span><div class="tx-scale">${c?`<i style="left:${10+(c[i]-1)*20}%;background:var(--terra)"></i>`:''}<i style="left:${10+(cand[i]-1)*20}%;background:var(--ink);${c&&c[i]===cand[i]?'box-shadow:0 0 0 4px var(--salmon)':''}"></i></div><span class="tx-r">${esc(p[1])}</span><div class="tx-leg" aria-hidden="true"><span>◀ mais</span><span>equilíbrio</span><span>mais ▶</span></div></div>`).join('')}
     ${mine?'':c?`<div class="hl tx-note small"><b>Maiores diferenças:</b> ${esc(cand.map((v,i)=>[Math.abs(v-c[i]),i]).filter(x=>x[0]>=2).sort((a,b)=>b[0]-a[0]).map(x=>TXD.FIT[x[1]][cand[x[1]]<c[x[1]]?0:1].toLowerCase()).join('; ')||'nenhuma diferença de 2 pontos ou mais')}${cand.some((v,i)=>Math.abs(v-c[i])>=2)?' — preferências do candidato que diferem do jeito da empresa. Converse sobre elas na entrevista.':'.'}</div>`:'<p class="small muted">Defina o perfil cultural da empresa na área Testes para ver a comparação.</p>'}</section>`)}
   return {k,html:out.join('')};
 }
@@ -2197,7 +2199,7 @@ function vTestes(){
   </section>
   <details class="card" style="margin-top:16px" ${S.cult?'':'open'}><summary><b>Perfil cultural da empresa</b> <span class="small muted">— usado no teste de Fit cultural</span></summary>
     <p class="small muted" style="margin-top:10px">Marque, em cada linha, o lado que descreve melhor como a empresa ou a área funciona hoje — não o ideal. Use o fit cultural para conversar sobre expectativas, nunca para buscar pessoas parecidas com quem já está no time. O teste avalia o jeito de trabalhar, não crenças pessoais, religião ou posição política.</p>
-    <div id="txCult">${TXD.FIT.map((f,i)=>`<div class="tx-bip"><span>${esc(f[0])}</span><div class="tx-dots">${[1,2,3,4,5].map(x=>`<button class="tx-opt" data-cult="${i}" data-v="${x}" aria-pressed="${!!S.cult&&S.cult[i]===x}" aria-label="${x}">${x===3?'•':''}</button>`).join('')}</div><span>${esc(f[1])}</span></div>`).join('')}</div>
+    <div id="txCult">${TXD.FIT.map((f,i)=>`<div class="tx-bip"><span class="tx-l">${esc(f[0])}</span><div class="tx-dots">${[1,2,3,4,5].map(x=>`<button class="tx-opt" data-cult="${i}" data-v="${x}" aria-pressed="${!!S.cult&&S.cult[i]===x}" aria-label="${x}">${x===3?'•':''}</button>`).join('')}</div><span class="tx-r">${esc(f[1])}</span><div class="tx-leg" aria-hidden="true"><span>◀ mais</span><span>equilíbrio</span><span>mais ▶</span></div></div>`).join('')}</div>
     <p class="xs muted" id="txCultSt">${S.cult?'Perfil salvo.':'Ainda não definido.'}</p></details>`;
   $('#txC').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
   $('#txGo').onclick=txCreate;
@@ -2310,7 +2312,7 @@ function txQ(t,i,a){
   if(t==='j'){const q=TXD.SJT[i];return `<div class="tx-q" id="txq${i}"><div class="tx-qt">${i+1}. ${esc(q[1])}<br><span class="small muted">Qual seria a sua atitude mais provável?</span></div><div class="tx-choices">${q[2].map((o,x)=>O(x,esc(o[0]))).join('')}</div></div>`}
   if(t==='k'){const q=TXD.KN[i];return `<div class="tx-q" id="txq${i}"><div class="tx-qt"><span class="xs muted">${esc(q[0])}</span><br>${i+1}. ${esc(q[1])}</div><div class="tx-choices">${q[2].map((o,x)=>O(x,esc(o))).join('')}</div></div>`}
   if(t==='m'){const p=TXD.MP[i];return `<div class="tx-q" id="txq${i}"><div class="tx-qt">${i+1}. O que pesa mais para você?</div><div class="tx-pair">${O(0,esc(TXD.MOT[p[0]][1][p[1]]))}<em>ou</em>${O(1,esc(TXD.MOT[p[2]][1][p[3]]))}</div></div>`}
-  if(t==='f'){const p=TXD.FIT[i];return `<div class="tx-q" id="txq${i}"><div class="tx-bip"><span>${esc(p[0])}</span><div class="tx-dots">${[1,2,3,4,5].map(x=>O(x,x===3?'•':'')).join('')}</div><span>${esc(p[1])}</span></div></div>`}
+  if(t==='f'){const p=TXD.FIT[i];return `<div class="tx-q" id="txq${i}"><div class="tx-bip"><span class="tx-l">${esc(p[0])}</span><div class="tx-dots">${[1,2,3,4,5].map(x=>O(x,x===3?'•':'')).join('')}</div><span class="tx-r">${esc(p[1])}</span><div class="tx-leg" aria-hidden="true"><span>◀ mais</span><span>equilíbrio</span><span>mais ▶</span></div></div></div>`}
 }
 function txProgress(){const tl=TXC.t.split(''),tot=tl.reduce((a,k)=>a+TXT[k].c,0),n=tl.reduce((a,k)=>a+TXC.ans[k].filter(v=>txOk(k,v)).length,0);return Math.round(n/tot*100)}
 function vTTest(){
