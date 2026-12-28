@@ -264,6 +264,7 @@ body.cand .brand{pointer-events:none}
 .tx-auth-tabs button{border:0;background:none;border-radius:9px;min-height:40px;font-weight:700;color:var(--ink2);cursor:pointer}
 .tx-auth-tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 nav.main button[hidden]{display:none}
+.tx-lgpd{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.tx-lgpd summary{cursor:pointer;font-size:14px;color:var(--ink2);list-style:none}.tx-lgpd summary::-webkit-details-marker{display:none}.tx-lgpd summary span{color:var(--terra-d);font-weight:700;text-decoration:underline;white-space:nowrap}.tx-lgpd p{margin-top:8px}
 </style>
 </head>
 <body>
@@ -724,7 +725,7 @@ function vAceite(){
     ${(video||analise)?`<h3>O que você autoriza</h3><p class="small muted">Marque o que você autoriza. Você pode entrar sem marcar nada: a entrevista acontece normalmente, sem nenhum prejuízo para você.</p>`:''}
     ${video?opt('cVid','Gravação em vídeo','A entrevista (imagem e voz) será gravada. O arquivo fica com a equipe de recrutamento e é usado só neste processo seletivo.'):''}
     ${analise?opt('cAna','Análise de expressões','A plataforma interpreta expressões faciais e linguagem corporal com base nos estudos de Paul Ekman. Isso gera apenas <i>indícios</i> para ajudar o recrutador a fazer boas perguntas. <b>Não aprova nem reprova ninguém</b>: a decisão é sempre do recrutador, com base no conjunto do processo.'):''}
-    <h3>Seus dados</h3><p>A transcrição, a gravação e as análises ficam guardadas por até ${esc(st.retencao)} dias e são acessadas apenas pela equipe de recrutamento. Você pode pedir uma cópia ou a exclusão a qualquer momento à equipe de recrutamento. Tratamento conforme a LGPD (Lei 13.709/2018).</p>
+    <details class="tx-lgpd"><summary>Seus dados são usados só neste processo seletivo, conforme a LGPD. <span>Ver detalhes</span></summary><p class="small">A transcrição, a gravação e as análises ficam guardadas por até ${esc(st.retencao)} dias e são acessadas apenas pela equipe de recrutamento. Você pode pedir uma cópia ou a exclusão a qualquer momento à equipe de recrutamento. Tratamento conforme a LGPD (Lei 13.709/2018).</p></details>
     <div class="stack" style="margin-top:20px"><button class="btn primary" id="aGo">${icon('check')} Entrar na entrevista</button></div>
     <p class="xs muted" style="margin-top:12px">Versão do termo ${CONSENT_VERSION}. Sua escolha fica registrada com data e hora.</p>
   </div>`;
@@ -2291,7 +2292,7 @@ function vTWelcome(){
     <p style="margin-top:10px">${TXC.empresa?esc(emp):'A empresa'} convidou você a responder ${tl.length} ${tl.length>1?'questionários':'questionário'}. Tempo total estimado: cerca de ${txMins(TXC.t)} minutos.</p>
     <div class="tx-tcs">${tl.map(t=>`<div class="tx-tc"><b>${TXT[t].l}</b><span class="xs muted">${TXT[t].c} perguntas · ${TXT[t].m} min</span></div>`).join('')}</div>
     <h3>Como responder</h3><p class="small">Escolha um momento tranquilo. Responda pensando em quem você é, e não em quem gostaria de ser — não há respostas certas ou erradas, exceto no teste de conhecimentos. Você pode pausar: o progresso fica salvo neste aparelho.</p>
-    <h3>Seus dados</h3><p class="small">Suas respostas são enviadas ${TXC.empresa?'a '+esc(emp):'à empresa'} e usadas apenas neste processo seletivo, com acesso restrito à equipe de recrutamento. Ficam guardadas por até ${esc(TXC.retencao||90)} dias. Você pode pedir uma cópia ou a exclusão a qualquer momento à equipe de recrutamento. Tratamento conforme a LGPD (Lei 13.709/2018).</p>
+    <details class="tx-lgpd"><summary>Suas respostas são usadas só neste processo seletivo, conforme a LGPD. <span>Ver detalhes</span></summary><p class="small">Suas respostas são enviadas ${TXC.empresa?'a '+esc(emp):'à empresa'} e usadas apenas neste processo seletivo, com acesso restrito à equipe de recrutamento. Ficam guardadas por até ${esc(TXC.retencao||90)} dias. Você pode pedir uma cópia ou a exclusão a qualquer momento à equipe de recrutamento. Tratamento conforme a LGPD (Lei 13.709/2018).</p></details>
     <div style="margin-top:14px"><label class="f" for="txNome">Seu nome completo</label><input type="text" id="txNome" autocomplete="name" value="${esc(TXC.nomeIn)}"></div>
     <label class="hl" style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;margin-top:10px"><input type="checkbox" id="txOkC" ${TXC.consent?'checked':''} style="width:22px;height:22px;margin-top:2px;flex-shrink:0;accent-color:var(--terra)"><span class="small"><b>Concordo em responder e em enviar minhas respostas</b> para uso neste processo seletivo.</span></label>
     <div class="row" style="margin-top:18px"><button class="btn primary" id="txStart" ${can()?'':'disabled'}>${resume?'Continuar de onde parei':'Começar'}</button>${resume?'<button class="btn ghost" id="txRestart">Recomeçar do zero</button>':''}</div>
