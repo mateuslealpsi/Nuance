@@ -6,6 +6,7 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 //  - JSON {action:"ice"}                    -> servidores STUN/TURN para a chamada
 //  - multipart {action:"transcribe", audio} -> transcrição (Whisper no Groq)
 const ALLOWED_ORIGINS = [
+  "https://mateuslealpsi.github.io",
   "https://mateusdesleal-ops.github.io",
   "http://localhost:8080",
   "http://127.0.0.1:8080",

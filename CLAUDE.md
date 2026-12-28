@@ -2,12 +2,13 @@
 
 Plataforma de videoentrevistas para recrutadores (transcrição, roteiro por competência, copiloto, indícios de emoção com
 consentimento, parecer no modelo da empresa). Protótipo em um arquivo (`index.html`), sem build, publicado no GitHub Pages
-(`mateusdesleal-ops.github.io/Nuance/`).
+(`mateuslealpsi.github.io/Nuance/`).
 
 **Leia o `README.md`**: fluxo, funcionalidades, IA (função `nuance-ai`), chamada online, LGPD.
 
 - Supabase: projeto `nuance` (São Paulo). Chaves de IA só nos segredos do Supabase.
 - LGPD é central: consentimento do candidato, análise de expressões opcional, retenção e exclusão de dados. Não enfraqueça isso.
+- GitHub: usuário mudou de `mateusdesleal-ops` para `mateuslealpsi` (dez/2026); repositório `mateuslealpsi/Nuance`.
 - Demonstração: sala de Ana Souza; código de teste do candidato NU-7Q4K.
 
 ## Sobre o Mateus e o jeito de trabalhar
@@ -32,4 +33,5 @@ O Mateus usa mais de uma conta do Claude. As conversas não passam de uma conta 
 
 ## Pendências
 
-- (nenhuma registrada)
+- Supabase "nuance" está pausado. Ao reativar: publicar de novo a função `nuance-ai` (aceita o endereço novo do site).
+- Área "Testes" (Big Five, DISC etc. sem entrevista) pronta localmente, aguardando o ok do Mateus para criar a tabela `test_invites` no Supabase e publicar.
