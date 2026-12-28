@@ -267,6 +267,11 @@ body.cand .brand{pointer-events:none}
 .tx-auth-tabs button[aria-selected=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 nav.main button[hidden]{display:none}
 .tx-lgpd{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.tx-lgpd summary{cursor:pointer;font-size:14px;color:var(--ink2);list-style:none}.tx-lgpd summary::-webkit-details-marker{display:none}.tx-lgpd summary span{color:var(--terra-d);font-weight:700;text-decoration:underline;white-space:nowrap}.tx-lgpd p{margin-top:8px}
+.tx-qt{font-size:18px;line-height:1.45;color:var(--ink);margin-bottom:12px}
+.tx-n{flex-shrink:0;min-width:28px;height:28px;border-radius:50%;background:var(--salmon-l);color:var(--terra-d);font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;margin-right:10px;vertical-align:2px}
+.tx-q{padding:22px 0}
+.tx-opt{border:1.5px solid #C9BCAE;font-size:15px;font-weight:600;color:var(--ink);min-height:52px}
+.tx-opt:hover{border-color:var(--terra);background:#FFF8F4}
 </style>
 </head>
 <body>
@@ -2307,7 +2312,7 @@ function vTWelcome(){
 }
 function txQ(t,i,a){
   const v=a[i], pr=x=>`aria-pressed="${v===x}"`, O=(x,l,cls='')=>`<button class="tx-opt ${cls}" data-q="${i}" data-v="${x}" ${pr(x)}>${l}</button>`;
-  if(t==='b'){const L=['Não tem nada a ver comigo','Tem pouco a ver comigo','Nem sim, nem não','Tem a ver comigo','Tem tudo a ver comigo'];return `<div class="tx-q" id="txq${i}"><div class="tx-qt">${i+1}. Eu… ${esc(TXD.BF[i][0].replace(/\.$/,'').replace(/^./,c=>c.toLowerCase()))}</div><div class="tx-likert">${L.map((l,x)=>O(x+1,l)).join('')}</div></div>`}
+  if(t==='b'){const L=['Não tem nada a ver comigo','Tem pouco a ver comigo','Nem sim, nem não','Tem a ver comigo','Tem tudo a ver comigo'];return `<div class="tx-q" id="txq${i}"><div class="tx-qt"><span class="tx-n">${i+1}</span>${esc(TXD.BF[i][0].replace(/\.$/,''))}</div><div class="tx-likert">${L.map((l,x)=>O(x+1,l)).join('')}</div></div>`}
   if(t==='d'){const q=TXD.DISC[i];return `<div class="tx-q" id="txq${i}"><div class="tx-qt">${i+1}. ${esc(q.q)}</div><div class="tx-choices tx-grid">${q.o.map((o,x)=>O(x,esc(o[0]))).join('')}</div></div>`}
   if(t==='j'){const q=TXD.SJT[i];return `<div class="tx-q" id="txq${i}"><div class="tx-qt">${i+1}. ${esc(q[1])}<br><span class="small muted">Qual seria a sua atitude mais provável?</span></div><div class="tx-choices">${q[2].map((o,x)=>O(x,esc(o[0]))).join('')}</div></div>`}
   if(t==='k'){const q=TXD.KN[i];return `<div class="tx-q" id="txq${i}"><div class="tx-qt"><span class="xs muted">${esc(q[0])}</span><br>${i+1}. ${esc(q[1])}</div><div class="tx-choices">${q[2].map((o,x)=>O(x,esc(o))).join('')}</div></div>`}
