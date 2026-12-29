@@ -15,7 +15,7 @@ const MAX_PROMPT = 40000;
 const PER_IP_PER_MIN = 60;
 const PER_DAY = 8000;
 const GROQ_MODELS = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
-const GROQ_VISION = ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"];
+const GROQ_VISION = ["qwen/qwen3.8-27b", "qwen/qwen3.6-27b", "meta-llama/llama-4-scout-17b-16e-instruct"];
 type Img = { media_type: string; data: string };
 const WHISPER_MODELS = ["whisper-large-v3", "whisper-large-v3-turbo"];
 const STUN = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
@@ -116,7 +116,8 @@ async function callAnthropic(key: string, system: string, prompt: string, maxTok
 
 async function callGroq(key: string, system: string, prompt: string, maxTokens: number, wantJson: boolean, images: Img[] = []) {
   const custom = Deno.env.get("NUANCE_MODEL");
-  const models = images.length ? GROQ_VISION : custom ? [custom, ...GROQ_MODELS.filter((m) => m !== custom)] : GROQ_MODELS;
+  const vis = Deno.env.get("NUANCE_VISION_MODEL");
+  const models = images.length ? (vis ? [vis, ...GROQ_VISION.filter((m) => m !== vis)] : GROQ_VISION) : custom ? [custom, ...GROQ_MODELS.filter((m) => m !== custom)] : GROQ_MODELS;
   const userContent = images.length ? [{ type: "text", text: prompt }, ...images.map((i) => ({ type: "image_url", image_url: { url: `data:${i.media_type};base64,${i.data}` } }))] : prompt;
   let last = { status: 500, err: "no_model" } as { status: number; err: string };
   for (const model of models) {
@@ -129,8 +130,9 @@ async function callGroq(key: string, system: string, prompt: string, maxTokens: 
         ...(wantJson && !images.length ? { response_format: { type: "json_object" } } : {}),
       }),
     });
-    if (r.ok) { const out = await r.json(); return { text: out.choices?.[0]?.message?.content ?? "" }; }
+    if (r.ok) { const out = await r.json(); return { text: String(out.choices?.[0]?.message?.content ?? "").replace(/<think>[\s\S]*?<\/think>/g, "").trim() }; }
     last = { status: r.status, err: await r.text() };
+    console.error("groq_model_error", model, r.status, last.err.slice(0, 200));
     if (!(r.status === 404 || (r.status === 400 && /model/i.test(last.err)))) break;
   }
   return last;

@@ -594,7 +594,7 @@ function aiOn(){return !!sampleFn||remoteAI!==false}
 async function remoteAi(prompt,json,images){
   if(remoteAI===false) throw {code:remoteAI_code||'unavailable'};
   let sb; try{sb=await withTimeout(getSb(),8000)}catch(e){remoteAI=false;remoteAI_code='unavailable';throw {code:'unavailable'}}
-  let res; try{res=await withTimeout(sb.functions.invoke('nuance-ai',{body:images&&images.length?{prompt,json:!!json,images,max_tokens:4000}:{prompt,json:!!json}}),120000)}catch(e){throw {code:'unavailable'}}
+  let res; try{res=await withTimeout(sb.functions.invoke('nuance-ai',{body:images&&images.length?{prompt,json:!!json,images,max_tokens:3000}:{prompt,json:!!json}}),120000)}catch(e){throw {code:'unavailable'}}
   if(res.error){let code='unavailable';try{const b=await res.error.context.json();code=b.error||code}catch(x){} if(['missing_key','bad_key','origin_not_allowed'].includes(code)&&!(images&&images.length)){remoteAI=false;remoteAI_code=code} throw {code}}
   remoteAI=true; const text=(res.data&&res.data.text)||'';
   if(!json) return text;
@@ -2862,7 +2862,7 @@ async function grRun(){
     const g={id:'g'+Date.now().toString(36),candidato:nome,vaga,createdAt:Date.now(),paginas:grImgs.length,by:ME&&ME.nome,result:r};
     grList().push(g); save(); grImgs=[]; grBusy=false; go('grafoview',g.id);
   }catch(e){grBusy=false;b.disabled=false;b.innerHTML=icon('spark')+' Analisar redação';
-    err.textContent=e&&e.code==='bad_images'?'As imagens estão grandes demais ou num formato não aceito. Tente fotos JPG.':e&&e.code==='missing_key'?'A IA ainda não foi ativada no Supabase.':e&&e.code==='rate_limited'?'Muitas análises seguidas. Espere um minuto e tente de novo.':e&&e.code==='bad'?'A IA não conseguiu ler a redação. Tente uma foto mais nítida.':'Não consegui analisar agora. Confira a internet e tente de novo.'}
+    err.textContent=e&&e.code==='bad_images'?'As imagens estão grandes demais ou num formato não aceito. Tente fotos JPG.':e&&e.code==='missing_key'?'A IA ainda não foi ativada no Supabase.':e&&e.code==='rate_limited'?'Muitas análises seguidas. Espere um minuto e tente de novo.':e&&e.code==='bad'?'A IA não conseguiu ler a redação. Tente uma foto mais nítida.':e&&e.code==='upstream'?'O serviço de IA não conseguiu ler a imagem agora. Espere um minuto e tente de novo.':'Não consegui analisar agora. Confira a internet e tente de novo.'}
 }
 function vGrafoView(){
   const g=grList().find(x=>x.id===curId); if(!g)return go('grafologia'); const r=g.result||{};
