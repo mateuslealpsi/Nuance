@@ -93,3 +93,11 @@ Indícios de emoção são hipóteses para orientar perguntas, nunca critério d
 - A imagem não é guardada; só o resultado (tabela `registros`, tipo `grafologia`).
 - Usada como técnica auxiliar (sem validação científica): o prompt proíbe inferências sobre saúde, gravidez, idade, gênero, religião, política, etnia e não recomenda aprovar/reprovar.
 - Visão: Anthropic (imagem base64) ou Groq (modelos Llama 4 com visão).
+
+## Organização (dez/2026)
+
+- Menu: Início · Vagas · Candidatos · Entrevistas · Testes · Grafologia · Comparar · Modelos · Configurações · Administração. Busca de candidato no topo do menu.
+- **Candidatos**: ficha única por pessoa (junta entrevistas, testes e grafologia pelo nome), com cargo, contato, anotações e atalhos (enviar teste, analisar redação, nova entrevista). Registro próprio em `registros` tipo `pessoa`.
+- **Cargo padronizado**: Testes, grupos, grafologia e ficha escolhem o cargo da lista de vagas, com "Avulso (sem cargo)" e "+ Criar cargo…" (cria a vaga com roteiro padrão para completar depois).
+- Testes em abas (Enviar · Enviados · Grupos). Perfil cultural foi para Configurações; dados da empresa só o ADM edita.
+- Relatórios (testes, grafologia, parecer) com "Imprimir / PDF".

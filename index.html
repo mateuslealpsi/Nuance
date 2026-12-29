@@ -399,6 +399,20 @@ body:not(.cand):not(.present) nav.main #navUser button{width:36px;min-height:36p
 .cmp-link{border:0;background:none;color:var(--terra-d);font-weight:700;font-size:12px;text-decoration:underline;padding:0 0 0 4px;cursor:pointer}
 .cmp-ul{margin:0 0 6px;padding-left:16px;font-size:13px}.cmp-ul li{margin:2px 0}
 .cmp-people{display:grid;gap:8px;max-height:360px;overflow:auto;padding-right:2px}
+#toast{left:auto;right:24px;bottom:24px;transform:translateY(20px);max-width:min(380px,90vw)}
+#toast.on{transform:none}
+@media(max-width:700px){#toast{left:16px;right:16px;max-width:none;text-align:center}}
+.pg-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 18px;overflow-x:auto}
+.pg-tabs button{border:0;background:none;padding:10px 14px;font-weight:700;color:var(--muted);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.pg-tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--terra)}
+.pg-tab-n{background:#F1ECE6;color:var(--ink2);border-radius:99px;padding:1px 7px;font-size:11px}
+button.p-row{width:100%;background:none;border:0;border-top:1px solid var(--line);cursor:pointer;border-radius:10px;padding:14px 8px;font:inherit;color:inherit}
+button.p-row:first-child{border-top:0}button.p-row:hover{background:#FBF8F5}
+#navSearch{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:10px;padding:0 10px;margin:0 0 10px;background:#fff;color:var(--muted)}
+#navSearch input{border:0!important;box-shadow:none!important;padding:8px 0!important;min-height:38px;background:transparent;width:100%}
+@media(max-width:1099px){body:not(.cand):not(.present) header.top:not(.open) #navSearch{display:none}}
+.tx-opt:disabled{cursor:default;opacity:.85}
+.qv-row{display:flex;gap:6px;margin-top:8px}.qv-row input{flex:1;min-height:36px!important;padding:6px 10px!important}
 </style>
 </head>
 <body>
@@ -427,7 +441,8 @@ body:not(.cand):not(.present) nav.main #navUser button{width:36px;min-height:36p
     </button>
     <nav class="main" aria-label="Principal">
       <button data-go="home">Início</button>
-      <button data-go="nova">Nova vaga</button>
+      <button data-go="vagas">Vagas</button>
+      <button data-go="candidatos">Candidatos</button>
       <button data-go="entrevistas">Entrevistas</button>
       <button data-go="testes">Testes</button>
       <button data-go="grafologia">Grafologia</button>
@@ -633,11 +648,11 @@ function go(v,id){
   if(typeof candRT!=='undefined'&&candRT&&v!=='candsala') candStop();
   if(v==='nova'){if(id!=='edit')draft=null;id=undefined}
   view=v; if(id) curId=id;
-  {const nv=({testerel:'testes',testegrupo:'testes',testetela:'testes',grafoview:'grafologia',vaga:'home',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas'})[v]||v;document.querySelectorAll('nav.main button').forEach(b=>b.classList.toggle('on',b.dataset.go===nv))}
+  {const nv=({testerel:'testes',testegrupo:'testes',testetela:'testes',grafoview:'grafologia',vaga:'vagas',nova:'vagas',pessoa:'candidatos',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas'})[v]||v;document.querySelectorAll('nav.main button').forEach(b=>b.classList.toggle('on',b.dataset.go===nv))}
   {const ht=document.querySelector('header.top');if(ht)ht.classList.remove('open')}
   document.body.classList.toggle('present',v==='testetela');
   window.scrollTo(0,0);
-  ({home:vHome,nova:vNova,convite:vConvite,candidato:vCandidato,aceite:vAceite,candsala:vCandSala,sala:vSala,parecer:vParecer,comparar:vComparar,lgpd:vLgpd,modelos:vModelos,vaga:vVaga,entrevistas:vEntrevistas,testes:vTestes,testerel:vTesteRel,tcand:vTCand,twelcome:vTWelcome,ttest:vTTest,tdone:vTDone,login:vLogin,pendente:vPendente,novasenha:vNovaSenha,carregando:vCarregando,adm:vAdm,gjoin:vGJoin,testegrupo:vTesteGrupo,testetela:vTesteTela,grafologia:vGrafo,grafoview:vGrafoView}[v]||vHome)();
+  ({home:vHome,nova:vNova,convite:vConvite,candidato:vCandidato,aceite:vAceite,candsala:vCandSala,sala:vSala,parecer:vParecer,comparar:vComparar,lgpd:vLgpd,modelos:vModelos,vaga:vVaga,entrevistas:vEntrevistas,testes:vTestes,testerel:vTesteRel,tcand:vTCand,twelcome:vTWelcome,ttest:vTTest,tdone:vTDone,login:vLogin,pendente:vPendente,novasenha:vNovaSenha,carregando:vCarregando,adm:vAdm,gjoin:vGJoin,testegrupo:vTesteGrupo,testetela:vTesteTela,grafologia:vGrafo,grafoview:vGrafoView,vagas:vVagas,candidatos:vCandidatos,pessoa:vPessoa}[v]||vHome)();
 }
 
 /* ---------- splash ---------- */
@@ -648,7 +663,7 @@ function go(v,id){
 })();
 
 /* ---------- HOME ---------- */
-function icon(n){const p={plus:'M12 5v14M5 12h14',key:'M15 7a3 3 0 1 1-3 3M12 10l-7 7v3h3l1-1v-2h2v-2h2l1-1',cam:'M15 10l5-3v10l-5-3M3 7h12v10H3z',play:'M7 5l12 7-12 7z',pause:'M7 5h4v14H7zM13 5h4v14h-4z',spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',copy:'M9 9h11v11H9zM5 15V4h11',check:'M5 12l5 5 9-10',stop:'M6 6h12v12H6z',next:'M5 5l9 7-9 7zM17 5v14',refresh:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',home:'M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5',clip:'M9 3h6v4H9zM8 5H5v16h14V5h-3M9 12h6M9 16h4',bars:'M5 20V11M12 20V4M19 20v-6M3 20h18',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',shield:'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',menu:'M4 6h16M4 12h16M4 18h16',screen:'M3 4h18v12H3zM8 20h8M12 16v4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 6v1',qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z'}[n]||'';return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`}
+function icon(n){const p={plus:'M12 5v14M5 12h14',key:'M15 7a3 3 0 1 1-3 3M12 10l-7 7v3h3l1-1v-2h2v-2h2l1-1',cam:'M15 10l5-3v10l-5-3M3 7h12v10H3z',play:'M7 5l12 7-12 7z',pause:'M7 5h4v14H7zM13 5h4v14h-4z',spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',copy:'M9 9h11v11H9zM5 15V4h11',check:'M5 12l5 5 9-10',stop:'M6 6h12v12H6z',next:'M5 5l9 7-9 7zM17 5v14',refresh:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',home:'M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5',clip:'M9 3h6v4H9zM8 5H5v16h14V5h-3M9 12h6M9 16h4',bars:'M5 20V11M12 20V4M19 20v-6M3 20h18',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',shield:'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',menu:'M4 6h16M4 12h16M4 18h16',screen:'M3 4h18v12H3zM8 20h8M12 16v4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 6v1',qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z'}[n]||'';return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`}
 
 function vagaOf(i){return S.vagas.find(v=>v.id===i.vagaId)}
 function stPill(i){return i.status==='concluida'?'<span class="pill ok">Concluída</span>':i.status==='em_andamento'?'<span class="pill terra"><span class="dot rec"></span>Em andamento</span>':'<span class="pill gray">Agendada</span>'}
@@ -656,7 +671,8 @@ function vHome(){
   const vs=[...S.vagas].sort((a,b)=>b.createdAt-a.createdAt);
   app.innerHTML=`
   ${vHomeHead()}
-  ${(!S.settings.empresa||S.settings.empresa==='Sua Empresa')?`<div class="card row" style="margin-bottom:16px;background:var(--warn-l);border-color:#F0D9A8"><div style="flex:1;min-width:200px"><b>Configure o nome da sua empresa</b><div class="small">Ele aparece para o candidato no convite e no termo de aceite. Hoje está "Sua Empresa".</div></div><button class="btn sm" data-go="lgpd">Configurar</button></div>`:''}
+  ${isAdm()&&S.interviews.some(i=>i.demo)?`<div class="card row" style="margin-bottom:16px"><div style="flex:1;min-width:200px"><b>Você está vendo exemplos de demonstração</b><div class="small muted">Ana Souza e Bruno Lima são candidatos fictícios para conhecer a Nuance.</div></div><button class="btn sm danger" onclick="confirmBox('Remover os exemplos de demonstração?','Remover',()=>{delDemo();vHome()})">Remover exemplos</button></div>`:''}
+  ${isAdm()&&(!S.settings.empresa||S.settings.empresa==='Sua Empresa')?`<div class="card row" style="margin-bottom:16px;background:var(--warn-l);border-color:#F0D9A8"><div style="flex:1;min-width:200px"><b>Configure o nome da sua empresa</b><div class="small">Ele aparece para o candidato no convite e no termo de aceite. Hoje está "Sua Empresa".</div></div><button class="btn sm" data-go="lgpd">Configurar</button></div>`:''}
   <section class="card">
     <div class="row" style="margin-bottom:6px"><h2>Vagas</h2><span class="spacer"></span><button class="btn sm primary" data-go="nova">${icon('plus')} Nova vaga</button></div>
     ${vs.length?vs.map(v=>{const c=S.interviews.filter(i=>i.vagaId===v.id);const done=c.filter(i=>i.status==='concluida').length;return `<div class="list-item"><span class="avatar" style="border-radius:12px">${icon('key')}</span><div style="flex:1;min-width:180px"><b>${esc(v.nome)}</b>${v.demo?' <span class="pill gray">Demonstração</span>':''}<div class="small muted">${c.length} candidato${c.length===1?'':'s'} · ${done} entrevista${done===1?'':'s'} concluída${done===1?'':'s'}</div></div><button class="btn sm dark" data-go="vaga" data-id="${v.id}">Abrir vaga</button></div>`}).join(''):'<p class="muted">Crie sua primeira vaga e depois cadastre os candidatos.</p>'}
@@ -748,7 +764,7 @@ function vVaga(){
   if(!candDraft||candDraft.vagaId!==v.id) candDraft={vagaId:v.id,nome:'',curriculo:'',cv:null,open:false};
   const cs=S.interviews.filter(i=>i.vagaId===v.id).sort((a,b)=>b.createdAt-a.createdAt);
   app.innerHTML=`
-  <div class="row" style="margin-bottom:6px"><button class="btn sm ghost" data-go="home">← Vagas</button></div>
+  <div class="row" style="margin-bottom:6px"><button class="btn sm ghost" data-go="vagas">← Vagas</button></div>
   <div class="row" style="margin-bottom:16px"><div style="flex:1;min-width:220px"><h1>${esc(v.nome)}</h1><div class="muted small">${v.competencias.length} competências · ${cs.length} candidato${cs.length===1?'':'s'}</div></div>
     <button class="btn sm ghost" id="bEditVaga">Editar vaga</button>${v.features.comparativo!==false?`<button class="btn sm ghost" id="bCmpVaga">Comparar candidatos</button>`:''}<button class="btn sm primary" id="bAddCand">${icon('plus')} Adicionar candidato</button></div>
   <div class="card stack" id="candForm" style="display:${candDraft.open?'flex':'none'};margin-bottom:16px">
@@ -774,7 +790,7 @@ function vVaga(){
   app.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>showRecording(S.interviews.find(x=>x.id===b.dataset.rv)));
   $('#bEditVaga').onclick=()=>{draft=newDraft(v);go('nova','edit')};
   $('#bEditRot').onclick=()=>{draft=newDraft(v);go('nova','edit');setTimeout(()=>{const d=$('#fDesc');if(d){d.scrollIntoView({block:'center'});d.focus()}},50)};
-  const bcv=$('#bCmpVaga'); if(bcv) bcv.onclick=()=>{vComparar.sel=v.id;go('comparar')};
+  const bcv=$('#bCmpVaga'); if(bcv) bcv.onclick=()=>{vComparar.st={cargo:v.nome,sel:null,what:null,q:''};go('comparar')};
   const form=$('#candForm');
   $('#bAddCand').onclick=()=>{candDraft.open=true;form.style.display='flex';$('#cNome').focus()};
   $('#bCandCancel').onclick=()=>{candDraft={vagaId:v.id,nome:'',curriculo:'',cv:null,open:false};vVaga()};
@@ -799,7 +815,7 @@ function vVaga(){
 function vConvite(){
   const i=cur(); if(!i)return go('home');
   const msg=`Olá, ${i.candidato.split(' ')[0]}! Tudo bem?\n\nSua entrevista para a vaga de ${i.vaga} na ${S.settings.empresa} acontecerá pelo Nuance.\n\nNo horário combinado, acesse o link abaixo e informe o código da sua sala:\n\n${candLink()}\n\nCódigo: ${i.code}\n\nAntes de entrar, você verá como a entrevista será registrada e poderá escolher o que autoriza.\n\nAté breve!`;
-  app.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn sm ghost" data-go="vaga" data-id="${i.vagaId||''}">← ${esc(i.vaga)}</button></div><div class="row" style="margin-bottom:16px"><h1>Candidato cadastrado</h1></div>
+  app.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="btn sm ghost" data-go="vaga" data-id="${i.vagaId||''}">← ${esc(i.vaga)}</button><button class="btn sm ghost" onclick="window.print()">Imprimir / PDF</button></div><div class="row" style="margin-bottom:16px"><h1>Candidato cadastrado</h1></div>
   <div class="grid2" style="align-items:start">
     <div class="card stack" style="align-items:flex-start">
       <span class="small muted">Código da sala de ${esc(i.candidato)}</span>
@@ -1972,7 +1988,7 @@ function vEntrevistas(){
         ${i.status==='concluida'?`<button class="btn sm dark" data-go="parecer" data-id="${i.id}">Parecer</button>`:`<button class="btn sm dark" data-go="sala" data-id="${i.id}">Abrir sala</button>${i.status==='em_andamento'?`<button class="btn sm ghost" data-fin="${i.id}">Concluir</button>`:''}`}
       </div></div>`}).join(''):'<p class="muted small">Nenhuma entrevista encontrada.</p>'}
   </div>
-  <p class="xs muted" style="margin-top:10px">As transcrições ficam salvas neste navegador. Os vídeos ficam no computador usado na entrevista (pasta Downloads).</p>`;
+  <p class="xs muted" style="margin-top:10px">As transcrições e avaliações ficam salvas na nuvem da empresa. Os vídeos ficam no computador usado na entrevista (pasta Downloads).</p>`;
   const q=$('#eQ'); q.oninput=()=>{f.q=q.value;clearTimeout(vEntrevistas.t);vEntrevistas.t=setTimeout(()=>{vEntrevistas();const n=$('#eQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)},250)};
   $('#eV').onchange=e=>{f.vaga=e.target.value;vEntrevistas()}; $('#eS').onchange=e=>{f.st=e.target.value;vEntrevistas()};
   app.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>showTranscript(S.interviews.find(x=>x.id===b.dataset.tr)));
@@ -2215,24 +2231,25 @@ function vLgpd(){
   const st=S.settings; const days=ms=>Math.floor((Date.now()-ms)/864e5);
   app.innerHTML=`<div class="row" style="margin-bottom:16px"><h1>Configurações e LGPD</h1></div>
   <div class="grid2" style="align-items:start">
-    <div class="card stack"><h3>Sua empresa</h3><p class="xs muted" style="margin:-6px 0 0">Esses dados aparecem para o candidato no convite e no termo de aceite.</p>
-      <div><label class="f" for="sE">Empresa</label><input id="sE" type="text" value="${esc(st.empresa)}" ${cloudReady&&!isAdm()?'readonly title="Só o administrador muda o nome da empresa"':''}></div>
+    <div class="card stack"><h3>Sua empresa</h3><p class="xs muted" style="margin:-6px 0 0">${isAdm()||!cloudReady?'Esses dados aparecem para o candidato no convite e no termo de aceite.':'Só o administrador altera estes dados.'}</p>
+      <div><label class="f" for="sE">Empresa</label><input id="sE" type="text" value="${esc(st.empresa)}"></div>
       <div><label class="f" for="sC">E-mail para pedidos do titular</label><input id="sC" type="email" value="${esc(st.contato)}" placeholder="E-mail do RH que responde aos candidatos"></div>
       <div><label class="f" for="sS">Endereço do site (para o link do candidato)</label><input id="sS" type="text" value="${esc(st.site||'')}" placeholder="https://mateuslealpsi.github.io/Nuance/"></div>
       <div><label class="f" for="sR">Retenção (dias)</label><input id="sR" type="number" min="1" max="365" step="1" value="${esc(st.retencao)}"></div>
       <p id="sErr" class="small" style="color:#A3301E;min-height:18px"></p>
       <button class="btn primary" id="sSave">Salvar</button>
-      <p class="xs muted">Esses dados aparecem no termo que o candidato vê antes de entrar.</p>
     </div>
     <div class="card"><h3 style="margin-bottom:8px">Aceites registrados</h3>
       ${S.consents.length?[...S.consents].reverse().map(c=>`<div class="list-item"><div style="flex:1;min-width:160px"><b>${esc(c.candidato)}</b><div class="xs muted">${new Date(c.at).toLocaleString('pt-BR')} · ${esc(c.code)} · termo v${esc(c.versao)}${c.simulado?' · simulado':''}</div></div><span class="pill ${c.choice==='full'?'ok':'blue'}">${c.choice==='full'?'Autorizou análise':'Sem análise'}</span>${c.video!==undefined?`<span class="pill ${c.video?'ok':'blue'}">${c.video?'Autorizou gravação':'Sem gravação'}</span>`:''}</div>`).join(''):'<p class="muted small">Nenhum aceite ainda.</p>'}
     </div>
   </div>
+  <section class="card" style="margin-top:16px"><h3>Perfil cultural da empresa</h3><p class="small muted" style="margin:4px 0 8px">Usado no teste de Fit cultural. Marque, em cada linha, como a empresa ou a área funciona hoje — não o ideal. O teste avalia o jeito de trabalhar, não crenças pessoais, religião ou posição política.${isAdm()||!cloudReady?'':' Só o administrador altera.'}</p>${cultHTML(isAdm()||!cloudReady)}<p class="xs muted" id="txCultSt">${S.cult?'Perfil salvo.':'Ainda não definido.'}</p></section>
   ${S.interviews.some(i=>i.demo)?`<div class="card row" style="margin-top:16px"><div style="flex:1;min-width:200px"><b>Dados de demonstração</b><div class="small muted">Ana Souza e Bruno Lima são exemplos para conhecer o Nuance.</div></div><button class="btn sm danger" id="bDelDemo">Remover dados de demonstração</button></div>`:''}
   <div class="card" style="margin-top:16px"><h3 style="margin-bottom:8px">Dados por entrevista</h3>
     ${S.interviews.map(i=>{const d=days(i.createdAt),exp=d>=st.retencao;return `<div class="list-item"><div style="flex:1;min-width:160px"><b>${esc(i.candidato)}</b><div class="xs muted">${esc(i.vaga)} · criada há ${d} dia${d===1?'':'s'} · ${i.transcript.length} falas · ${i.indicios.length} indícios</div></div>${exp?'<span class="pill warn">Prazo vencido</span>':`<span class="pill gray">Expira em ${st.retencao-d} dias</span>`}<button class="btn sm ghost" data-exp="${i.id}">${icon('copy')} Copiar dados</button><button class="btn sm danger" data-del="${i.id}">Excluir</button></div>`}).join('')||'<p class="muted small">Sem dados.</p>'}
   </div>`;
-  const dd=$('#bDelDemo'); if(dd) dd.onclick=()=>confirmBox('Remover os dados de demonstração?','Remover',()=>{const ids=S.interviews.filter(i=>i.demo).map(i=>i.id);S.interviews=S.interviews.filter(i=>!i.demo);S.consents=S.consents.filter(c=>!ids.includes(c.iid));S.vagas=S.vagas.filter(v=>!v.demo||S.interviews.some(i=>i.vagaId===v.id));save();toast('Dados de demonstração removidos');vLgpd()});
+  cultBind(); if(cloudReady&&!isAdm()){['#sE','#sC','#sS','#sR'].forEach(k=>{const el=$(k);if(el)el.disabled=true});const sv=$('#sSave');if(sv)sv.style.display='none'}
+  const dd=$('#bDelDemo'); if(dd) dd.onclick=()=>confirmBox('Remover os dados de demonstração?','Remover',()=>{delDemo();vLgpd()});
   $('#sSave').onclick=()=>{const r=parseInt($('#sR').value,10); if(!$('#sE').value.trim()){$('#sErr').textContent='Preencha o nome da empresa.';return} if(!(r>=1&&r<=365)){$('#sErr').textContent='Retenção entre 1 e 365 dias.';return} st.empresa=$('#sE').value.trim();st.site=$('#sS').value.trim()||st.site;st.contato=$('#sC').value.trim();st.retencao=r;save();toast('Configurações salvas');vLgpd()};
   ['#sE','#sC','#sR'].forEach(s=>$(s).addEventListener('input',()=>$('#sErr').textContent=''));
   app.querySelectorAll('[data-exp]').forEach(b=>b.onclick=()=>{const i=S.interviews.find(x=>x.id===b.dataset.exp);copy(JSON.stringify({candidato:i.candidato,vaga:i.vaga,consentimento:S.consents.filter(c=>c.iid===i.id),transcricao:i.transcript,indicios:i.indicios,marcacoes:i.marks,parecer:i.parecer},null,2))});
@@ -2349,43 +2366,46 @@ async function txSync(){
   }catch(e){}finally{txSyncing=false}
 }
 setInterval(()=>{if(!isCand()&&view==='testes')txSync()},60000);
+function cultHTML(edit){
+  return `<div id="txCult">${TXD.FIT.map((f,i)=>`<div class="tx-bip"><span class="tx-l">${esc(f[0])}</span><div class="tx-dots">${[1,2,3,4,5].map(x=>`<button class="tx-opt" data-cult="${i}" data-v="${x}" aria-pressed="${!!S.cult&&S.cult[i]===x}" aria-label="${x}" ${edit?'':'disabled'}>${x===3?'•':''}</button>`).join('')}</div><span class="tx-r">${esc(f[1])}</span><div class="tx-leg" aria-hidden="true"><span>◀ mais</span><span>equilíbrio</span><span>mais ▶</span></div></div>`).join('')}</div>`;
+}
+function cultBind(){app.querySelectorAll('[data-cult]').forEach(b=>b.onclick=()=>{const c=(S.cult||[]).slice();while(c.length<TXD.FIT.length)c.push(3);c[+b.dataset.cult]=+b.dataset.v;S.cult=c;save();b.parentElement.querySelectorAll('.tx-opt').forEach(o=>o.setAttribute('aria-pressed',o===b));const st=$('#txCultSt');if(st)st.textContent='Perfil salvo.'})}
 function vTestes(){
   const L=[...txList()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)), done=L.filter(x=>x.status==='respondido').length, p=S.settings.txPrefs||{t:'bd'};
-  const vagas=[...new Set(S.vagas.map(v=>v.nome))];
-  app.innerHTML=`
-  <div class="pg-head"><div><div class="pg-eyebrow">Avaliações</div><h1>Testes</h1><p class="muted">Envie questionários para uma pessoa ou crie um grupo com QR code. As respostas chegam aqui sozinhas.</p></div></div>
-  <div class="grid2" style="align-items:start">
+  const tab=vTestes.tab||'enviar', pre=vTestes.pre||{}; vTestes.pre=null;
+  const G=txGroups();
+  const tabs=`<div class="pg-tabs" role="tablist">${[['enviar','Enviar'],['enviados','Enviados',L.length],['grupos','Grupos com QR code',G.length]].map(([k,l,n])=>`<button role="tab" data-txtab="${k}" aria-selected="${tab===k}">${l}${n?` <span class="pg-tab-n">${n}</span>`:''}</button>`).join('')}</div>`;
+  let body='';
+  if(tab==='enviar') body=`<div class="grid2" style="align-items:start">
   <section class="card stack" id="txForm"><h2>Novo envio</h2>
     <div class="tx-auth-tabs" role="tablist"><button role="tab" data-txm="i" aria-selected="${txFormMode==='i'}">Para uma pessoa</button><button role="tab" data-txm="g" aria-selected="${txFormMode==='g'}">${icon('qr')} Grupo com QR code</button></div>
     ${txFormMode==='g'?`<p class="small muted" style="margin:0">Crie um grupo para um cargo. Todos que escanearem o QR code entram no mesmo grupo e respondem pelo celular.</p>
     <div><label class="f" for="txGN">Nome do grupo</label><input type="text" id="txGN" placeholder="Ex.: Analista de RH – turma de janeiro"></div>
-    <div><label class="f" for="txGC">Código do grupo</label><input type="text" id="txGC" maxlength="16" placeholder="Ex.: ANALISTARH" style="text-transform:uppercase;font-weight:800;letter-spacing:1px"><div class="xs muted" style="margin-top:4px">De 3 a 16 letras ou números. Aparece no link do QR code.</div></div>`:`<div><label class="f" for="txN">Nome do candidato</label><input type="text" id="txN" placeholder="Ex.: Mariana Souza"></div>
+    <div><label class="f" for="txGC">Código do grupo</label><input type="text" id="txGC" maxlength="16" placeholder="Ex.: ANALISTARH" style="text-transform:uppercase;font-weight:800;letter-spacing:1px"><div class="xs muted" style="margin-top:4px">De 3 a 16 letras ou números. Aparece no link do QR code.</div></div>`:`<div><label class="f" for="txN">Nome do candidato</label><input type="text" id="txN" placeholder="Ex.: Mariana Souza" value="${esc(pre.nome||'')}"></div>
     <div><label class="f" for="txC">Código de acesso</label><input type="text" id="txC" maxlength="20" placeholder="Ex.: MARIANA01" style="text-transform:uppercase;font-weight:800;letter-spacing:1px"><div class="xs muted" style="margin-top:4px">Você escolhe: de 3 a 20 letras ou números, sem espaços.</div></div>`}
-    <div><label class="f" for="txV">Vaga (opcional)</label><input type="text" id="txV" list="txVl" placeholder="Escolha uma vaga ou escreva"><datalist id="txVl">${vagas.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
+    <div><label class="f" for="txV">Cargo</label>${cargoSelect('txV',pre.vaga||'')}</div>
     <div><label class="f">Testes</label><div class="tx-checks">${TXO.split('').filter(testOn).map(t=>`<label class="tx-chk" for="txT-${t}"><input type="checkbox" id="txT-${t}" ${p.t.includes(t)?'checked':''}><span><b>${TXT[t].l}</b><br><span class="xs muted">${TXT[t].c} perguntas · ${TXT[t].m} min</span></span></label>`).join('')}</div></div>
     <label class="tx-chk" for="txS"><input type="checkbox" id="txS" ${p.s?'checked':''}><span><b>Mostrar ao candidato um resumo do próprio resultado</b><br><span class="xs muted">Big Five, DISC, motivadores e fit cultural. Conhecimentos e julgamento ficam só no seu relatório.</span></span></label>
     <p id="txErr" class="small" style="color:#A3301E;min-height:18px;margin:0"></p>
     <button class="btn primary" id="txGo">${icon('plus')} ${txFormMode==='g'?'Criar grupo e QR code':'Gerar convite'}</button>
   </section>
-  <section class="card stack" id="txOut">${txLastG&&txFormMode==='g'?txGOutHTML(txLastG):txLast?txOutHTML(txLast):`<h2>Como funciona</h2><div class="stack small"><div><b>1. Monte o envio.</b> Escolha os testes e crie um código para o candidato.</div><div><b>2. Envie a mensagem.</b> O convite traz o link e o código; o candidato responde no celular ou no computador, sem criar conta.</div><div><b>3. Veja o relatório.</b> Quando ele terminar, o status muda para “Respondido” e o relatório fica nesta página.</div></div><div class="hl small" style="margin-top:6px">Antes de usar o Fit cultural, defina o perfil da empresa no fim desta página.</div>`}</section>
-  </div>
-  ${txGroupsHTML()}
-  <section class="card" style="margin-top:16px">
-    <div class="row" style="margin-bottom:6px"><h2>Enviados</h2><span class="pill gray" id="txCount">${L.length} envio${L.length===1?'':'s'} · ${done} respondido${done===1?'':'s'}</span><span class="spacer"></span><input type="text" id="txQ" placeholder="Buscar por nome, código ou vaga" style="max-width:260px;min-height:38px"><button class="btn sm ghost" id="txRef">${icon('refresh')} Atualizar</button><button class="btn sm ghost" id="txMan">Registrar código manual</button></div>
-    <div id="txRows">${txRowsHTML(L)}</div>
-  </section>
-  <details class="card" style="margin-top:16px" ${S.cult?'':'open'}><summary><b>Perfil cultural da empresa</b> <span class="small muted">— usado no teste de Fit cultural</span></summary>
-    <p class="small muted" style="margin-top:10px">Marque, em cada linha, o lado que descreve melhor como a empresa ou a área funciona hoje — não o ideal. Use o fit cultural para conversar sobre expectativas, nunca para buscar pessoas parecidas com quem já está no time. O teste avalia o jeito de trabalhar, não crenças pessoais, religião ou posição política.</p>
-    <div id="txCult">${TXD.FIT.map((f,i)=>`<div class="tx-bip"><span class="tx-l">${esc(f[0])}</span><div class="tx-dots">${[1,2,3,4,5].map(x=>`<button class="tx-opt" data-cult="${i}" data-v="${x}" aria-pressed="${!!S.cult&&S.cult[i]===x}" aria-label="${x}">${x===3?'•':''}</button>`).join('')}</div><span class="tx-r">${esc(f[1])}</span><div class="tx-leg" aria-hidden="true"><span>◀ mais</span><span>equilíbrio</span><span>mais ▶</span></div></div>`).join('')}</div>
-    <p class="xs muted" id="txCultSt">${S.cult?'Perfil salvo.':'Ainda não definido.'}</p></details>`;
+  <section class="card stack" id="txOut">${txLastG&&txFormMode==='g'?txGOutHTML(txLastG):txLast?txOutHTML(txLast):`<h2>Como funciona</h2><div class="stack small"><div><b>1. Monte o envio.</b> Para uma pessoa, crie um código; para várias do mesmo cargo, crie um grupo com QR code.</div><div><b>2. Envie a mensagem ou mostre o QR code.</b> O candidato responde no celular ou no computador, sem criar conta.</div><div><b>3. Veja o relatório.</b> Quando ele terminar, o resultado aparece em Enviados e na ficha do candidato.</div></div>${S.cult?'':`<div class="hl small" style="margin-top:6px">Para usar o Fit cultural, defina o perfil da empresa em <button class="cmp-link" data-go="lgpd" style="padding:0">Configurações</button>.</div>`}`}</section>
+  </div>`;
+  if(tab==='enviados') body=`<section class="card">
+    <div class="row" style="margin-bottom:6px"><h2>Enviados</h2><span class="pill gray" id="txCount">${L.length} envio${L.length===1?'':'s'} · ${done} respondido${done===1?'':'s'}</span><span class="spacer"></span><input type="text" id="txQ" placeholder="Buscar por nome, código ou cargo" style="max-width:260px;min-height:38px"><button class="btn sm ghost" id="txRef">${icon('refresh')} Atualizar</button><button class="btn sm ghost" id="txMan">Registrar código manual</button></div>
+    <div id="txRows">${txRowsHTML(L)}</div></section>`;
+  if(tab==='grupos') body=G.length?txGroupsHTML().replace('<section class="card" style="margin-top:16px">','<section class="card">'):`<section class="card stack" style="align-items:flex-start"><h2>Nenhum grupo ainda</h2><p class="muted">Crie um grupo para um cargo: todos que escanearem o QR code entram na mesma lista.</p><button class="btn primary" id="txNewG">${icon('qr')} Criar grupo</button></section>`;
+  app.innerHTML=`<div class="pg-head"><div><div class="pg-eyebrow">Avaliações</div><h1>Testes</h1><p class="muted">Envie questionários para uma pessoa ou crie um grupo com QR code. As respostas chegam aqui sozinhas.</p></div></div>${tabs}${body}`;
+  app.querySelectorAll('[data-txtab]').forEach(b=>b.onclick=()=>{vTestes.tab=b.dataset.txtab;vTestes()});
+  if($('#txNewG'))$('#txNewG').onclick=()=>{vTestes.tab='enviar';txFormMode='g';vTestes()};
   ['#txC','#txGC'].forEach(k=>{const el=$(k);if(el)el.addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')})});
-  $('#txGo').onclick=txFormMode==='g'?txGroupCreate:txCreate;
+  if($('#txGo'))$('#txGo').onclick=txFormMode==='g'?txGroupCreate:txCreate;
   app.querySelectorAll('[data-txm]').forEach(b=>b.onclick=()=>{txFormMode=b.dataset.txm;vTestes()});
-  $('#txQ').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$('#txRows').innerHTML=txRowsHTML(L.filter(x=>[x.nome,x.code,x.vaga].join(' ').toLowerCase().includes(q)))});
-  $('#txRef').onclick=async()=>{toast('Buscando respostas…');await txSync();vTestes()};
-  $('#txMan').onclick=txManualModal;
-  app.querySelectorAll('[data-cult]').forEach(b=>b.onclick=()=>{const c=(S.cult||[]).slice();while(c.length<TXD.FIT.length)c.push(3);c[+b.dataset.cult]=+b.dataset.v;S.cult=c;save();b.parentElement.querySelectorAll('.tx-opt').forEach(o=>o.setAttribute('aria-pressed',o===b));$('#txCultSt').textContent='Perfil salvo.'});
-  if(txLast){$('#txCopy').onclick=()=>copy(txMsg(txLast));$('#txCopyL').onclick=()=>copy(txLink(txLast))}
+  cargoBind();
+  if($('#txQ'))$('#txQ').addEventListener('input',e=>{const q=e.target.value.toLowerCase();$('#txRows').innerHTML=txRowsHTML(L.filter(x=>[x.nome,x.code,x.vaga].join(' ').toLowerCase().includes(q)))});
+  if($('#txRef'))$('#txRef').onclick=async()=>{toast('Buscando respostas…');await txSync();vTestes()};
+  if($('#txMan'))$('#txMan').onclick=txManualModal;
+  if(txLast&&$('#txCopy')){$('#txCopy').onclick=()=>copy(txMsg(txLast));$('#txCopyL').onclick=()=>copy(txLink(txLast))}
   txSync();
 }
 function txRowsHTML(L){
@@ -2428,7 +2448,7 @@ function vTesteRel(){
   const x=txList().find(y=>y.code===curId); if(!x||!x.result)return go('testes');
   let r;try{r=txParsePayload(x.result)}catch(e){app.innerHTML='<div class="card">Não consegui ler este resultado.</div>';return}
   const {k,html}=txRep(r,false);
-  app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" data-go="testes">← Testes</button><span class="spacer"></span><button class="btn sm ghost" id="txSum">${icon('copy')} Copiar resumo</button></div>
+  app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" data-go="testes">← Testes</button><span class="spacer"></span><button class="btn sm ghost" id="txSum">${icon('copy')} Copiar resumo</button><button class="btn sm ghost" onclick="window.print()">Imprimir / PDF</button></div>
   <section class="card" style="margin-bottom:16px"><div class="row"><span class="avatar">${esc(initials(x.nome))}</span><div style="flex:1;min-width:200px"><h1 style="font-size:24px">${esc(x.nome)}</h1><div class="small muted">Código ${esc(x.code)}${x.vaga?' · '+esc(x.vaga):''} · respondido em ${esc(txDate(x.resultAt))}${x.resultName&&x.resultName!==x.nome?' · nome informado: '+esc(x.resultName):''}</div></div></div>
   <div class="tx-kpis">${k.map(y=>`<div class="tx-kpi"><span class="xs muted">${esc(y[0])}</span><b>${esc(y[1])}</b><span class="xs muted">${esc(y[2])}</span></div>`).join('')}</div></section>
   <div class="stack">${html}</div>`;
@@ -2527,13 +2547,13 @@ async function vTDone(){
 
 /* ---------- contas, ADM e dados na nuvem ---------- */
 var ME=null, CFG={}, EMP=null, cloudReady=false, clSent={}, clPushing=false, clErrShown=false;
-const AREAS=[['nova','Nova vaga'],['entrevistas','Entrevistas'],['testes','Testes'],['grafologia','Análise grafológica'],['comparar','Comparar'],['modelos','Modelos'],['lgpd','Configurações']];
-const VIEW_AREA={nova:'nova',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas',entrevistas:'entrevistas',testes:'testes',testerel:'testes',testegrupo:'testes',testetela:'testes',grafologia:'grafologia',grafoview:'grafologia',comparar:'comparar',modelos:'modelos',lgpd:'lgpd'};
+const AREAS=[['vagas','Vagas'],['candidatos','Candidatos'],['entrevistas','Entrevistas'],['testes','Testes'],['grafologia','Análise grafológica'],['comparar','Comparar'],['modelos','Modelos'],['lgpd','Configurações']];
+const VIEW_AREA={nova:'vagas',vagas:'vagas',vaga:'vagas',candidatos:'candidatos',pessoa:'candidatos',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas',entrevistas:'entrevistas',testes:'testes',testerel:'testes',testegrupo:'testes',testetela:'testes',grafologia:'grafologia',grafoview:'grafologia',comparar:'comparar',modelos:'modelos',lgpd:'lgpd'};
 const AUTH_VIEWS=['login','pendente','novasenha','carregando'];
-const CL_COLS=[['templates','modelo'],['vagas','vaga'],['interviews','entrevista'],['consents','consentimento'],['grafos','grafologia']];
-const SAFE_PULL=['home','entrevistas','comparar','vaga','testes','adm','testegrupo','grafoview'];
+const CL_COLS=[['templates','modelo'],['vagas','vaga'],['interviews','entrevista'],['consents','consentimento'],['grafos','grafologia'],['pessoas','pessoa']];
+const SAFE_PULL=['home','entrevistas','comparar','vaga','testes','adm','testegrupo','grafoview','vagas','candidatos','pessoa'];
 function isAdm(){return !!(ME&&ME.papel==='adm'&&ME.situacao==='aprovado')}
-function areaOn(a){return isAdm()||!(CFG.areas&&CFG.areas[a]===false)}
+function areaOn(a){if(isAdm())return true;const A=CFG.areas||{};if(a==='vagas'&&A.vagas===undefined)return A.nova!==false;return A[a]!==false}
 function testOn(t){return isAdm()||!(CFG.testes&&CFG.testes[t]===false)}
 function featOn(k){return isAdm()||!(CFG.recursos&&CFG.recursos[k]===false)}
 function lockFeat(o){if(o&&o.features&&!isAdm())FEATURES.forEach(f=>{if(!featOn(f[0]))o.features[f[0]]=false})}
@@ -2569,7 +2589,7 @@ async function cloudPull(first){
     const local=load()||seed(); if(EMP.nome&&EMP.nome!=='Sua Empresa')local.settings.empresa=EMP.nome;
     S=local; clSent={}; cloudReady=true; await cloudPush(); return true;
   }
-  const s={templates:[],vagas:[],interviews:[],consents:[],grafos:[],settings:{empresa:EMP.nome||'Sua Empresa',contato:'',retencao:90,site:siteBase()}};
+  const s={templates:[],vagas:[],interviews:[],consents:[],grafos:[],pessoas:[],settings:{empresa:EMP.nome||'Sua Empresa',contato:'',retencao:90,site:siteBase()}};
   for(const r of data){const c=CL_COLS.find(x=>x[1]===r.tipo);if(c)s[c[0]].push(r.dados);else if(r.tipo==='ajustes')Object.assign(s.settings,r.dados);else if(r.tipo==='cultura')s.cult=r.dados.v}
   const by=k=>(a,b)=>(a[k]||0)-(b[k]||0); s.vagas.sort(by('createdAt')); s.interviews.sort(by('createdAt'));
   if(EMP.nome&&EMP.nome!=='Sua Empresa')s.settings.empresa=EMP.nome;
@@ -2591,10 +2611,11 @@ function renderNav(){
   let adm=nav.querySelector('[data-go=adm]');
   if(isAdm()&&!adm){adm=document.createElement('button');adm.dataset.go='adm';nav.appendChild(adm)}
   if(adm){adm.hidden=!isAdm();adm.innerHTML=`<span class="nav-ic">${icon('shield')}</span><span>Administração</span>`+(renderNav.pend?` <span class="pill terra" style="padding:1px 7px;margin-left:auto">${renderNav.pend}</span>`:'')}
-  const NI={home:'home',nova:'plus',entrevistas:'cam',testes:'clip',comparar:'bars',modelos:'layers',lgpd:'gear',adm:'shield',grafologia:'pen'};
+  const NI={home:'home',vagas:'key',candidatos:'users',nova:'plus',entrevistas:'cam',testes:'clip',comparar:'bars',modelos:'layers',lgpd:'gear',adm:'shield',grafologia:'pen'};
   nav.querySelectorAll('button[data-go]').forEach(b=>{if(!b.querySelector('.nav-ic')){const t=b.innerHTML;b.innerHTML=`<span class="nav-ic">${icon(NI[b.dataset.go]||'home')}</span><span>${t}</span>`}});
   let tg=document.querySelector('#navToggle');
   if(!tg){tg=document.createElement('button');tg.id='navToggle';tg.setAttribute('aria-label','Abrir menu');tg.innerHTML=icon('menu');tg.onclick=()=>document.querySelector('header.top').classList.toggle('open');nav.parentNode.insertBefore(tg,nav)}
+  if(!nav.querySelector('#navSearch')){const d=document.createElement('div');d.id='navSearch';d.innerHTML=`<span class="nav-ic">${icon('search')}</span><input type="search" placeholder="Buscar candidato" aria-label="Buscar candidato">`;nav.insertBefore(d,nav.firstChild);const inp=d.querySelector('input');inp.addEventListener('keydown',e=>{if(e.key==='Enter'){vCandidatos.q=inp.value;vCandidatos.st=vCandidatos.st||{q:'',cargo:''};vCandidatos.st.cargo='';go('candidatos');inp.value='';inp.blur()}})}
   let us=nav.querySelector('#navUser');
   if(!us){us=document.createElement('div');us.id='navUser';nav.appendChild(us)}
   us.innerHTML=ME?`<span class="avatar">${esc(initials(ME.nome||ME.email||'?'))}</span><div style="min-width:0;flex:1"><b>${esc(ME.nome||ME.email)}</b><span class="xs">${isAdm()?'Administrador':'Recrutador(a)'}</span></div>`:'';
@@ -2697,13 +2718,13 @@ async function vAdm(){
     </div>
     <div class="grid2" style="align-items:start">${[['antes','Recursos antes da entrevista'],['durante','Recursos durante a entrevista'],['depois','Recursos depois da entrevista']].map(([k,t])=>`<div class="card"><h3 style="margin-bottom:6px">${t}</h3>${FEATURES.filter(f=>f[3]===k).map(f=>sw('recursos',f[0],f[1],f[2])).join('')}</div>`).join('')}</div>
     <div class="row"><button class="btn primary" id="admSave">Salvar o que fica liberado</button><span class="small muted" id="admSt"></span></div></section>
-  <section class="card stack" style="max-width:560px"><h2>Empresa</h2><div><label class="f" for="admE">Nome da empresa (aparece para os candidatos)</label><input id="admE" type="text" value="${esc(EMP.nome||'')}"></div><div class="row"><button class="btn dark" id="admESave">Salvar nome</button></div></section>`;
+  <p class="small muted" style="margin-top:4px">Nome da empresa, contato, retenção e perfil cultural ficam em <button class="cmp-link" data-go="lgpd" style="padding:0">Configurações</button>.</p>`;
   app.querySelectorAll('[data-ua]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const sb=await sbc();const {error}=await sb.rpc('nuance_adm_usuario',{p_id:b.dataset.ua,p_papel:b.dataset.p,p_situacao:b.dataset.s});if(error)throw error;toast('Atualizado');vAdm()}catch(e){b.disabled=false;toast('Não deu certo agora. Tente de novo.')}});
   app.querySelectorAll('[data-ur]').forEach(b=>b.onclick=()=>confirmBox('Remover a conta de '+b.dataset.n+'? A pessoa perde o acesso; os dados da empresa continuam.','Remover',async()=>{try{const sb=await sbc();const {error}=await sb.rpc('nuance_adm_remover',{p_id:b.dataset.ur});if(error)throw error;toast('Conta removida');vAdm()}catch(e){toast('Não deu certo agora. Tente de novo.')}}));
   app.querySelectorAll('[data-cg]').forEach(i=>i.onchange=()=>{$('#admSt').textContent='Alterações não salvas'});
   $('#admSave').onclick=async()=>{const cfg={areas:{},testes:{},recursos:{}};app.querySelectorAll('[data-cg]').forEach(i=>{cfg[i.dataset.cg][i.dataset.ck]=i.checked});
     try{const sb=await sbc();const {error}=await sb.from('config_empresa').update({config:cfg,updated_at:new Date().toISOString()}).eq('empresa_id',EMP.id);if(error)throw error;CFG=cfg;$('#admSt').textContent='Salvo.';toast('Liberações salvas')}catch(e){toast('Não consegui salvar agora.')}};
-  $('#admESave').onclick=async()=>{const n=$('#admE').value.trim();if(n.length<2)return toast('Digite o nome da empresa.');
+  if($('#admESave'))$('#admESave').onclick=async()=>{const n=$('#admE').value.trim();if(n.length<2)return toast('Digite o nome da empresa.');
     try{const sb=await sbc();const {error}=await sb.from('empresas').update({nome:n}).eq('id',EMP.id);if(error)throw error;EMP.nome=n;S.settings.empresa=n;save();toast('Nome salvo')}catch(e){toast('Não consegui salvar agora.')}};
 }
 
@@ -2847,7 +2868,7 @@ function vHomeHead(){
   const K=(ic,n,l,goTo)=>goTo&&areaOn(goTo)?`<button class="kpi" data-go="${goTo}"><span class="kpi-ic">${icon(ic)}</span><b>${n}</b><span>${l}</span></button>`:`<div class="kpi"><span class="kpi-ic">${icon(ic)}</span><b>${n}</b><span>${l}</span></div>`;
   return `<div class="pg-head"><div><div class="pg-eyebrow">${esc(dt.charAt(0).toUpperCase()+dt.slice(1))}</div><h1>${sau}${nome?', '+esc(nome):''}</h1><p class="muted">Este é o resumo dos processos seletivos ${S.settings.empresa&&S.settings.empresa!=='Sua Empresa'?'da '+esc(S.settings.empresa):'da sua empresa'}.</p></div>
     <div class="row">${areaOn('testes')?`<button class="btn" data-go="testes">${icon('clip')} Enviar testes</button>`:''}${areaOn('nova')?`<button class="btn primary" data-go="nova">${icon('plus')} Nova vaga</button>`:''}</div></div>
-  <div class="kpis">${K('key',S.vagas.length,'Vagas',null)}${K('cam',ent,'Entrevistas a fazer','entrevistas')}${K('check',con,'Entrevistas concluídas','entrevistas')}${K('clip',tr+(T.length-tr?` <small style="font-size:15px;color:var(--muted);font-weight:700">/ ${T.length}</small>`:''),'Testes respondidos','testes')}</div>`;
+  <div class="kpis">${K('key',S.vagas.length,'Vagas','vagas')}${K('cam',ent,'Entrevistas a fazer','entrevistas')}${K('check',con,'Entrevistas concluídas','entrevistas')}${K('clip',tr+(T.length-tr?` <small style="font-size:15px;color:var(--muted);font-weight:700">/ ${T.length}</small>`:''),'Testes respondidos','testes')}</div>`;
 }
 
 /* ---------- análise grafológica (técnica auxiliar) ---------- */
@@ -2877,12 +2898,12 @@ Responda APENAS com JSON neste formato:
 {"legivel":true,"qualidade_imagem":"boa|regular|ruim","visao_geral":"3 a 5 frases sobre a impressão geral do conjunto","caracteristicas":[{"aspecto":"Tamanho da letra","observado":"o que se vê","leitura":"o que a grafologia costuma associar, como hipótese"}],"hipoteses":[{"hipotese":"frase curta","evidencias":[{"traco":"nome técnico do traço, ex.: linhas descendentes","onde":"onde aparece na redação, ex.: nas últimas 5 linhas da página 1","interpretacao":"por que a grafologia associa esse traço à hipótese"}],"forca":"fraca|moderada","perguntas":["pergunta 1","pergunta 2"]}],"conteudo":{"resumo":"1 a 2 frases","organizacao":"…","clareza":"…","ortografia":"…","pontos_fortes":["…"],"pontos_atencao":["…"]},"transcricao":"transcrição fiel do texto, se legível"}
 Traga de 8 a 12 características e de 4 a 6 hipóteses, cada uma com 2 ou 3 perguntas. Toda hipótese precisa explicar DE ONDE veio: cite de 1 a 3 traços concretos que você realmente vê na imagem (ex.: linhas descendentes, margem esquerda que se alarga, letras que diminuem no fim das palavras, pressão forte, assinatura maior que o texto), diga onde eles aparecem e por que a grafologia os associa à hipótese. Não cite traços que não estejam visíveis.`;
 function vGrafo(){
-  const L=[...grList()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)), vagas=[...new Set(S.vagas.map(v=>v.nome))];
+  const L=[...grList()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)), pre=vGrafo.pre||{}; vGrafo.pre=null;
   app.innerHTML=`<div class="pg-head"><div><div class="pg-eyebrow">Técnica auxiliar</div><h1>Análise grafológica</h1><p class="muted">Envie o PDF, a foto ou o escaneamento da redação. A Nuance interpreta o conjunto e sugere hipóteses com perguntas para você confirmar na entrevista.</p></div></div>
   <div class="grid2" style="align-items:start">
     <section class="card stack"><h2>Nova análise</h2>
-      <div><label class="f" for="grN">Nome do candidato</label><input type="text" id="grN" placeholder="Ex.: Mariana Souza"></div>
-      <div><label class="f" for="grV">Vaga (opcional)</label><input type="text" id="grV" list="grVl" placeholder="Escolha uma vaga ou escreva"><datalist id="grVl">${vagas.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
+      <div><label class="f" for="grN">Nome do candidato</label><input type="text" id="grN" placeholder="Ex.: Mariana Souza" value="${esc(pre.nome||'')}"></div>
+      <div><label class="f" for="grV">Cargo</label>${cargoSelect('grV',pre.vaga||'')}</div>
       <div><label class="f">Redação (até 3 páginas)</label>
         <label class="gr-drop" for="grF"><input type="file" id="grF" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/*" multiple><span class="kpi-ic" style="margin:0">${icon('pen')}</span><span><b>Escolher PDF, fotos ou imagens escaneadas</b><br><span class="xs muted">PDF, JPG ou PNG, com a folha inteira, boa luz e sem sombra</span></span></label>
         <div class="gr-thumbs" id="grT">${grImgs.map((g,i)=>`<div class="gr-th"><img src="${g.preview}" alt="Página ${i+1}"><button data-grx="${i}" aria-label="Remover página ${i+1}">×</button></div>`).join('')}</div></div>
@@ -2899,7 +2920,7 @@ function vGrafo(){
   $('#grF').onchange=async e=>{const fs=[...e.target.files].slice(0,3-grImgs.length);const box=$('.gr-drop b');if(box)box.textContent='Abrindo arquivos…';for(const f of [...e.target.files]){const left=3-grImgs.length;if(left<=0)break;try{if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))grImgs.push(...await grPdf(f,left));else grImgs.push(await grResize(f))}catch(x){toast('Não consegui abrir “'+f.name+'”. Use PDF, JPG ou PNG.')}}const n=$('#grN').value,v=$('#grV').value;vGrafo();$('#grN').value=n;$('#grV').value=v};
   app.querySelectorAll('[data-grx]').forEach(b=>b.onclick=()=>{const n=$('#grN').value,v=$('#grV').value;grImgs.splice(+b.dataset.grx,1);vGrafo();$('#grN').value=n;$('#grV').value=v});
   app.querySelectorAll('[data-grdel]').forEach(b=>b.onclick=()=>confirmBox('Excluir esta análise?','Excluir',()=>{S.grafos=grList().filter(x=>x.id!==b.dataset.grdel);save();toast('Análise excluída');vGrafo()}));
-  $('#grGo').onclick=grRun;
+  $('#grGo').onclick=grRun; cargoBind();
 }
 async function grRun(){
   if(grBusy)return; const nome=$('#grN').value.trim(), vaga=$('#grV').value.trim(), err=$('#grE');
@@ -2918,7 +2939,7 @@ function vGrafoView(){
   const g=grList().find(x=>x.id===curId); if(!g)return go('grafologia'); const r=g.result||{};
   const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   const fo={fraca:'<span class="pill gray">Hipótese fraca</span>',moderada:'<span class="pill terra">Hipótese moderada</span>'};
-  app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" data-go="grafologia">← Análise grafológica</button><span class="spacer"></span><button class="btn sm ghost" id="grCp">${icon('copy')} Copiar perguntas</button><button class="btn sm ghost" onclick="window.print()">Imprimir</button></div>
+  app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" data-go="grafologia">← Análise grafológica</button><span class="spacer"></span><button class="btn sm ghost" id="grCp">${icon('copy')} Copiar perguntas</button><button class="btn sm ghost" onclick="window.print()">Imprimir / PDF</button></div>
   <section class="card" style="margin-bottom:16px"><div class="row"><span class="avatar">${esc(initials(g.candidato))}</span><div style="flex:1;min-width:200px"><h1 style="font-size:24px">${esc(g.candidato)}</h1><div class="small muted">${g.vaga?esc(g.vaga)+' · ':''}analisado em ${esc(new Date(g.createdAt).toLocaleDateString('pt-BR'))}${g.by?' por '+esc(g.by):''} · ${g.paginas||1} página${(g.paginas||1)>1?'s':''} · imagem ${esc(r.qualidade_imagem||'—')}</div></div></div>
     ${r.legivel===false?'<div class="hl" style="margin-top:14px;background:var(--warn-l)"><b>Não foi possível ler a redação.</b> Tente uma foto mais nítida, com a folha inteira e boa luz.</div>':''}
     <p style="margin-top:14px;font-size:16px;line-height:1.6">${esc(r.visao_geral||'')}</p></section>
@@ -2932,6 +2953,115 @@ function vGrafoView(){
   ${r.transcricao?`<details class="card" style="margin-top:16px"><summary><b>Transcrição do texto</b></summary><p style="white-space:pre-wrap;margin-top:10px">${esc(r.transcricao)}</p></details>`:''}`;
   $('#grCp').onclick=()=>copy(`Perguntas para ${g.candidato}${g.vaga?' ('+g.vaga+')':''}\n\n`+(r.hipoteses||[]).map((h,i)=>`${i+1}. ${h.hipotese}\n`+((h.evidencias||[]).length?'   De onde vem: '+h.evidencias.map(v=>v.traco+(v.onde?' ('+v.onde+')':'')).join('; ')+'\n':'')+(h.perguntas||[]).map(q=>'   • '+q).join('\n')).join('\n\n'));
 }
+
+
+/* ---------- cargos padronizados ---------- */
+function cargoOpts(val){
+  const vs=[...new Set(S.vagas.map(v=>v.nome))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const extra=val&&!vs.includes(val)?[val]:[];
+  return `<option value="">Avulso (sem cargo)</option>${[...vs,...extra].map(v=>`<option ${v===val?'selected':''}>${esc(v)}</option>`).join('')}<option value="__new">+ Criar cargo…</option>`;
+}
+function cargoSelect(id,val){return `<select id="${id}" data-cargo>${cargoOpts(val||'')}</select>`}
+function quickVaga(nome){
+  const ex=S.vagas.find(v=>v.nome.toLowerCase()===nome.toLowerCase()); if(ex)return ex;
+  const d=newDraft(null); const v={id:'v'+Date.now(),createdAt:Date.now(),nome,descricao:'',competencias:d.competencias,etapas:d.etapas,features:{...d.features},templateId:d.templateId};
+  S.vagas.push(v); save(); return v;
+}
+function cargoBind(root){
+  (root||app).querySelectorAll('select[data-cargo]').forEach(sel=>{
+    sel.dataset.prev=sel.value;
+    sel.addEventListener('change',()=>{
+      if(sel.value!=='__new'){sel.dataset.prev=sel.value;return}
+      sel.value=sel.dataset.prev||'';
+      if(sel.nextElementSibling&&sel.nextElementSibling.classList.contains('qv-row')){sel.nextElementSibling.querySelector('input').focus();return}
+      const row=document.createElement('div');row.className='qv-row';
+      row.innerHTML=`<input type="text" placeholder="Nome do novo cargo" aria-label="Nome do novo cargo"><button type="button" class="btn sm primary">Criar</button><button type="button" class="btn sm ghost">Cancelar</button>`;
+      sel.after(row); const inp=row.querySelector('input'), [ok,no]=row.querySelectorAll('button'); inp.focus();
+      no.onclick=()=>row.remove();
+      const go2=()=>{const n=inp.value.trim();if(n.length<2){inp.focus();return}const v=quickVaga(n);
+        document.querySelectorAll('select[data-cargo]').forEach(s=>{const cur=s===sel?v.nome:s.value;s.innerHTML=cargoOpts(cur);s.value=cur;s.dataset.prev=cur});row.remove();toast('Cargo “'+v.nome+'” criado')};
+      ok.onclick=go2; inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go2()}if(e.key==='Escape')row.remove()});
+    });
+  });
+}
+
+/* ---------- candidatos (ficha única) ---------- */
+function pList(){if(!S.pessoas)S.pessoas=[];return S.pessoas}
+const pKey=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function pIndex(){
+  const P=new Map(), get=n=>{const k=pKey(n);if(!k)return null;if(!P.has(k))P.set(k,{k,nome:String(n).trim(),rec:null,cargos:new Set(),ents:[],tests:[],grafos:[],last:0});return P.get(k)};
+  const touch=(p,t)=>{if(t>p.last)p.last=t};
+  for(const r of pList()){const p=get(r.nome);if(!p)continue;p.rec=r;p.nome=r.nome;if(r.vaga)p.cargos.add(r.vaga);touch(p,r.createdAt||0)}
+  for(const i of S.interviews){const p=get(i.candidato);if(!p)continue;const v=(S.vagas.find(x=>x.id===i.vagaId)||{}).nome||i.vaga;if(v)p.cargos.add(v);p.ents.push(i);touch(p,i.createdAt||0)}
+  for(const x of txList()){const p=get(x.nome);if(!p)continue;if(x.vaga)p.cargos.add(x.vaga);p.tests.push(x);touch(p,Date.parse(x.resultAt||'')||x.createdAt||0)}
+  for(const g of grList()){const p=get(g.candidato);if(!p)continue;if(g.vaga)p.cargos.add(g.vaga);p.grafos.push(g);touch(p,g.createdAt||0)}
+  for(const p of P.values())p.cargo=(p.rec&&p.rec.vaga!==undefined&&p.rec.vagaSet)?p.rec.vaga:([...p.cargos][0]||'');
+  return P;
+}
+function vCandidatos(){
+  const P=pIndex(), st=vCandidatos.st||(vCandidatos.st={q:'',cargo:''});
+  if(vCandidatos.q!==undefined){st.q=vCandidatos.q;delete vCandidatos.q}
+  const cargos=[...new Set([...P.values()].flatMap(p=>[...p.cargos]))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const L=[...P.values()].filter(p=>(!st.q||p.k.includes(pKey(st.q)))&&(!st.cargo||(st.cargo==='__av'?!p.cargos.size:p.cargos.has(st.cargo)))).sort((a,b)=>b.last-a.last);
+  const badge=(n,l,c)=>n?`<span class="pill ${c}">${l}${n>1?' · '+n:''}</span>`:'';
+  app.innerHTML=`<div class="pg-head"><div><div class="pg-eyebrow">Pessoas</div><h1>Candidatos</h1><p class="muted">Tudo de cada pessoa num só lugar: entrevistas, testes, grafologia e anotações.</p></div><div class="row"><button class="btn primary" id="pNew">${icon('plus')} Novo candidato</button></div></div>
+  <section class="card" style="margin-bottom:16px"><div class="grid2"><div><label class="f" for="pQ">Buscar</label><input id="pQ" type="text" placeholder="Nome do candidato" value="${esc(st.q)}"></div>
+    <div><label class="f" for="pC">Cargo</label><select id="pC"><option value="">Todos os cargos</option><option value="__av" ${st.cargo==='__av'?'selected':''}>Avulsos (sem cargo)</option>${cargos.map(c=>`<option ${c===st.cargo?'selected':''}>${esc(c)}</option>`).join('')}</select></div></div></section>
+  <section class="card">${L.length?L.map(p=>{const tr=p.tests.filter(x=>x.status==='respondido').length;return `<button class="list-item p-row" data-go="pessoa" data-id="${esc(p.k)}"><span class="avatar">${esc(initials(p.nome))}</span><div style="flex:1;min-width:200px;text-align:left"><b>${esc(p.nome)}</b><div class="small muted">${esc(p.cargo||'Avulso')}${p.last?' · última atividade em '+esc(new Date(p.last).toLocaleDateString('pt-BR')):''}</div></div><div class="row" style="gap:6px">${badge(p.ents.length,'Entrevista','blue')}${p.tests.length?`<span class="pill ${tr===p.tests.length?'ok':'gray'}">Testes ${tr}/${p.tests.length}</span>`:''}${badge(p.grafos.length,'Grafologia','terra')}</div></button>`}).join(''):`<p class="muted">${P.size?'Nenhum candidato encontrado com esse filtro.':'Nenhum candidato ainda. Cadastre um, envie um teste ou faça uma entrevista.'}</p>`}</section>`;
+  const q=$('#pQ'); q.oninput=()=>{st.q=q.value;vCandidatos();const n=$('#pQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)};
+  $('#pC').onchange=e=>{st.cargo=e.target.value;vCandidatos()};
+  $('#pNew').onclick=()=>pEdit(null);
+}
+function pEdit(p){
+  const r=p&&p.rec||{};
+  modal(`<h3>${p?'Editar candidato':'Novo candidato'}</h3>
+    <div class="stack" style="gap:10px;margin-top:8px"><div><label class="f" for="peN">Nome completo</label><input id="peN" type="text" value="${esc(p?p.nome:'')}" ${p?'readonly title="O nome liga a pessoa às entrevistas e testes; não pode ser alterado aqui"':''}></div>
+    <div><label class="f" for="peV">Cargo</label>${cargoSelect('peV',p?p.cargo:'')}</div>
+    <div class="grid2"><div><label class="f" for="peE">E-mail (opcional)</label><input id="peE" type="email" value="${esc(r.email||'')}"></div><div><label class="f" for="peT">Telefone (opcional)</label><input id="peT" type="text" value="${esc(r.tel||'')}"></div></div></div>
+    <p id="peErr" class="small" style="color:#A3301E;min-height:18px"></p><div class="row"><span class="spacer"></span><button class="btn ghost" data-m="no">Cancelar</button><button class="btn primary" data-m="ok">Salvar</button></div>`,b=>{
+    cargoBind(b); b.querySelector('[data-m=no]').onclick=closeModal;
+    b.querySelector('[data-m=ok]').onclick=()=>{const nome=b.querySelector('#peN').value.trim();if(nome.length<2){b.querySelector('#peErr').textContent='Digite o nome.';return}
+      const P=pIndex(),k=pKey(nome); if(!p&&P.has(k)){b.querySelector('#peErr').textContent='Já existe um candidato com esse nome.';return}
+      let rec=p&&p.rec; if(!rec){rec={id:'p'+Date.now().toString(36),createdAt:Date.now()};pList().push(rec)}
+      const old=rec.nome; Object.assign(rec,{nome,vaga:b.querySelector('#peV').value==='__new'?'':b.querySelector('#peV').value,vagaSet:true,email:b.querySelector('#peE').value.trim(),tel:b.querySelector('#peT').value.trim()});
+      save();closeModal();toast('Candidato salvo');go('pessoa',k)};
+  });
+}
+function vPessoa(){
+  const P=pIndex(), p=P.get(curId); if(!p)return go('candidatos');
+  const vg=S.vagas.find(v=>v.nome===p.cargo);
+  const T=[...p.tests].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)), G=[...p.grafos].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)), E=[...p.ents].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
+  const r=p.rec||{};
+  const kpis=x=>{if(!x.result)return '';try{return txRep(txParsePayload(x.result),false).k.map(y=>`<div class="tx-kpi"><span class="xs muted">${esc(y[0])}</span><b style="font-size:15px">${esc(y[1])}</b></div>`).join('')}catch(e){return ''}};
+  const stI={agendada:'<span class="pill gray">Agendada</span>',concluida:'<span class="pill ok">Concluída</span>'};
+  app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" data-go="candidatos">← Candidatos</button><span class="spacer"></span><button class="btn sm ghost" id="pEd">Editar dados</button></div>
+  <section class="card" style="margin-bottom:16px"><div class="row" style="align-items:flex-start"><span class="avatar" style="width:56px;height:56px;font-size:18px">${esc(initials(p.nome))}</span>
+    <div style="flex:1;min-width:220px"><h1 style="font-size:26px">${esc(p.nome)}</h1><div class="muted">${esc(p.cargo||'Avulso (sem cargo)')}${r.email?' · '+esc(r.email):''}${r.tel?' · '+esc(r.tel):''}</div>
+      <div class="row" style="gap:6px;margin-top:10px">${E.length?`<span class="pill blue">${E.length} entrevista${E.length>1?'s':''}</span>`:''}${T.length?`<span class="pill gray">${T.filter(x=>x.status==='respondido').length}/${T.length} testes respondidos</span>`:''}${G.length?`<span class="pill terra">${G.length} análise${G.length>1?'s':''} grafológica${G.length>1?'s':''}</span>`:''}</div></div>
+    <div class="row">${areaOn('testes')?`<button class="btn" id="pTx">${icon('clip')} Enviar teste</button>`:''}${areaOn('grafologia')?`<button class="btn" id="pGr">${icon('pen')} Analisar redação</button>`:''}${areaOn('entrevistas')?`<button class="btn primary" id="pIv">${icon('cam')} Nova entrevista</button>`:''}</div></div></section>
+  <div class="grid2" style="align-items:start">
+    <div class="stack">
+      <section class="card"><div class="row" style="margin-bottom:6px"><h2>Entrevistas</h2></div>${E.length?E.map(i=>`<div class="list-item"><div style="flex:1;min-width:160px"><b>${esc(i.vaga||'Entrevista')}</b> ${stI[i.status]||''}<div class="small muted">${esc(new Date(i.createdAt).toLocaleDateString('pt-BR'))} · código ${esc(i.code)}${i.parecerFinal?' · '+esc(i.parecerFinal):''}</div></div>${i.status==='concluida'?`<button class="btn sm dark" data-go="parecer" data-id="${i.id}">Parecer</button>`:`<button class="btn sm ghost" data-go="convite" data-id="${i.id}">Convite</button><button class="btn sm dark" data-go="sala" data-id="${i.id}">Abrir sala</button>`}</div>`).join(''):'<p class="small muted">Nenhuma entrevista.</p>'}</section>
+      <section class="card"><div class="row" style="margin-bottom:6px"><h2>Testes</h2></div>${T.length?T.map(x=>`<div class="list-item" style="flex-direction:column;align-items:stretch"><div class="row"><div style="flex:1;min-width:160px"><b>${esc(x.t.split('').map(t=>TXT[t].n).join(', '))}</b> ${x.status==='respondido'?`<span class="pill ok">Respondido ${esc(txDate(x.resultAt))}</span>`:'<span class="pill gray">Aguardando</span>'}<div class="small muted">Código ${esc(x.code)}${x.vaga?' · '+esc(x.vaga):''}</div></div>${x.status==='respondido'?`<button class="btn sm dark" data-go="testerel" data-id="${esc(x.code)}">Relatório</button>`:`<button class="btn sm ghost" onclick="copy(txMsg(txList().find(y=>y.code==='${esc(x.code)}')))">${icon('copy')} Convite</button>`}</div>${x.result?`<div class="tx-kpis" style="margin-top:4px">${kpis(x)}</div>`:''}</div>`).join(''):'<p class="small muted">Nenhum teste enviado.</p>'}</section>
+    </div>
+    <div class="stack">
+      <section class="card"><h2 style="margin-bottom:6px">Grafologia</h2>${G.length?G.map(g=>`<div class="list-item" style="flex-direction:column;align-items:stretch"><div class="row"><div style="flex:1"><b>${esc(new Date(g.createdAt).toLocaleDateString('pt-BR'))}</b><span class="small muted">${g.vaga?' · '+esc(g.vaga):''}</span></div><button class="btn sm dark" data-go="grafoview" data-id="${esc(g.id)}">Ver análise</button></div><ul class="cmp-ul" style="margin-top:6px">${((g.result||{}).hipoteses||[]).slice(0,3).map(h=>`<li>${esc(h.hipotese)}</li>`).join('')}</ul></div>`).join(''):'<p class="small muted">Nenhuma análise.</p>'}</section>
+      <section class="card stack"><h2>Anotações</h2><textarea id="pNotas" rows="6" placeholder="Impressões, combinados, próximos passos…">${esc(r.notas||'')}</textarea><p class="xs muted" id="pNst" style="margin:0">${r.notasAt?'Salvo em '+esc(new Date(r.notasAt).toLocaleString('pt-BR')):'Salva sozinha ao sair do campo.'}</p></section>
+    </div>
+  </div>`;
+  const ensure=()=>{let rec=p.rec;if(!rec){rec={id:'p'+Date.now().toString(36),createdAt:Date.now(),nome:p.nome,vaga:p.cargo};pList().push(rec);p.rec=rec}return rec};
+  $('#pNotas').onchange=e=>{const rec=ensure();rec.notas=e.target.value;rec.notasAt=Date.now();save();$('#pNst').textContent='Salvo agora.'};
+  $('#pEd').onclick=()=>pEdit(p);
+  if($('#pTx'))$('#pTx').onclick=()=>{vTestes.pre={nome:p.nome,vaga:p.cargo};txFormMode='i';vTestes.tab='enviar';txLast=null;go('testes')};
+  if($('#pGr'))$('#pGr').onclick=()=>{vGrafo.pre={nome:p.nome,vaga:p.cargo};go('grafologia')};
+  if($('#pIv'))$('#pIv').onclick=()=>{const v=vg||(p.cargo?quickVaga(p.cargo):null);if(!v){toast('Escolha um cargo para o candidato antes de criar a entrevista.');pEdit(p);return}candDraft={vagaId:v.id,nome:p.nome,curriculo:'',cv:null,open:true};go('vaga',v.id)};
+}
+function vVagas(){
+  const vs=[...S.vagas].sort((a,b)=>b.createdAt-a.createdAt);
+  app.innerHTML=`<div class="pg-head"><div><div class="pg-eyebrow">Processos</div><h1>Vagas</h1><p class="muted">Cada vaga tem o roteiro da entrevista por competências, os recursos da sala e o modelo de parecer.</p></div>${areaOn('vagas')?`<div class="row"><button class="btn primary" data-go="nova">${icon('plus')} Nova vaga</button></div>`:''}</div>
+  <section class="card">${vs.length?vs.map(v=>{const c=S.interviews.filter(i=>i.vagaId===v.id);const done=c.filter(i=>i.status==='concluida').length;const P=pIndex();const nc=[...P.values()].filter(p=>p.cargos.has(v.nome)).length;return `<div class="list-item"><span class="avatar" style="border-radius:12px">${icon('key')}</span><div style="flex:1;min-width:180px"><b>${esc(v.nome)}</b>${v.demo?' <span class="pill gray">Demonstração</span>':''}${!v.descricao&&!c.length?' <span class="pill warn">Roteiro a completar</span>':''}<div class="small muted">${nc} candidato${nc===1?'':'s'} · ${c.length} entrevista${c.length===1?'':'s'} · ${done} concluída${done===1?'':'s'}</div></div><button class="btn sm dark" data-go="vaga" data-id="${v.id}">Abrir vaga</button></div>`}).join(''):'<p class="muted">Nenhuma vaga ainda.</p>'}</section>`;
+}
+function delDemo(){const ids=S.interviews.filter(i=>i.demo).map(i=>i.id);S.interviews=S.interviews.filter(i=>!i.demo);S.consents=S.consents.filter(c=>!ids.includes(c.iid));S.vagas=S.vagas.filter(v=>!v.demo||S.interviews.some(i=>i.vagaId===v.id));save();toast('Exemplos de demonstração removidos')}
 
 applyMode(); if(isCand()) go(candHome()); else authBoot();
 </script>

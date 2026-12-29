@@ -14,6 +14,7 @@ consentimento, parecer no modelo da empresa). Protótipo em um arquivo (`index.h
 - Testes: envio individual (código) ou grupo com QR code (todos do mesmo cargo na mesma lista). Ver README.
 - Grafologia: o Mateus quer como técnica auxiliar (sabe que não é reconhecida). Sem caixa de consentimento nem avisos na tela (pedido dele); a imagem não é guardada.
 - Nome com N maiúsculo em tudo, inclusive no logo do site (“Nuance”), por decisão do Mateus (29/12/2026).
+- Organização decidida em 29/12/2026: ficha do candidato, cargo sempre escolhido da lista de vagas (ou Avulso), Testes em abas, perfil cultural em Configurações. LGPD (exclusão/retenção unificada) ficou de fora por decisão do Mateus.
 - Plano futuro: vender para várias empresas, cada recrutador vê só os candidatos da própria empresa.
 - Demonstração: sala de Ana Souza; código de teste do candidato NU-7Q4K.
 
