@@ -381,6 +381,13 @@ body.present main{max-width:none;padding:0;margin:0}
 @media(max-width:820px){.pres{grid-template-columns:1fr}.pres-qr{width:min(100%,420px)}}
 nav.main button[hidden]{display:none!important}
 body:not(.cand):not(.present) nav.main #navUser button{width:36px;min-height:36px;height:36px;padding:0;justify-content:center;margin-left:auto;border:1px solid var(--line2);color:var(--ink2)}
+.gr-drop{display:flex;gap:12px;align-items:center;border:1.5px dashed #D6CBBF;border-radius:14px;padding:16px;cursor:pointer;background:#FCFBF9;transition:border-color .15s,background .15s}
+.gr-drop:hover{border-color:var(--terra);background:#FFF8F5}.gr-drop input{position:absolute;opacity:0;width:1px;height:1px}
+.gr-thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.gr-th{position:relative;width:96px;height:124px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.gr-th img{width:100%;height:100%;object-fit:cover}.gr-th button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:16px;line-height:1}
+.gr-hip{padding:16px 0;border-top:1px solid var(--line)}.gr-hip:first-of-type{border-top:0}
+.gr-q{margin:0;padding-left:20px}.gr-q li{margin:4px 0;line-height:1.5}
+@media print{header.top{display:none!important}main{margin:0!important;padding:0!important}.btn{display:none!important}.card{box-shadow:none!important;break-inside:avoid}}
 </style>
 </head>
 <body>
@@ -412,6 +419,7 @@ body:not(.cand):not(.present) nav.main #navUser button{width:36px;min-height:36p
       <button data-go="nova">Nova vaga</button>
       <button data-go="entrevistas">Entrevistas</button>
       <button data-go="testes">Testes</button>
+      <button data-go="grafologia">Grafologia</button>
       <button data-go="comparar">Comparar</button>
       <button data-go="modelos">Modelos</button>
       <button data-go="lgpd">Configurações</button>
@@ -579,11 +587,11 @@ async function ai(prompt,json){
 }
 let remoteAI=null;
 function aiOn(){return !!sampleFn||remoteAI!==false}
-async function remoteAi(prompt,json){
+async function remoteAi(prompt,json,images){
   if(remoteAI===false) throw {code:remoteAI_code||'unavailable'};
   let sb; try{sb=await withTimeout(getSb(),8000)}catch(e){remoteAI=false;remoteAI_code='unavailable';throw {code:'unavailable'}}
-  let res; try{res=await withTimeout(sb.functions.invoke('nuance-ai',{body:{prompt,json:!!json}}),90000)}catch(e){throw {code:'unavailable'}}
-  if(res.error){let code='unavailable';try{const b=await res.error.context.json();code=b.error||code}catch(x){} if(['missing_key','bad_key','origin_not_allowed'].includes(code)){remoteAI=false;remoteAI_code=code} throw {code}}
+  let res; try{res=await withTimeout(sb.functions.invoke('nuance-ai',{body:images&&images.length?{prompt,json:!!json,images,max_tokens:4000}:{prompt,json:!!json}}),120000)}catch(e){throw {code:'unavailable'}}
+  if(res.error){let code='unavailable';try{const b=await res.error.context.json();code=b.error||code}catch(x){} if(['missing_key','bad_key','origin_not_allowed'].includes(code)&&!(images&&images.length)){remoteAI=false;remoteAI_code=code} throw {code}}
   remoteAI=true; const text=(res.data&&res.data.text)||'';
   if(!json) return text;
   const m=text.match(/\{[\s\S]*\}/); if(!m) throw {code:'bad'}; return JSON.parse(m[0]);
@@ -614,11 +622,11 @@ function go(v,id){
   if(typeof candRT!=='undefined'&&candRT&&v!=='candsala') candStop();
   if(v==='nova'){if(id!=='edit')draft=null;id=undefined}
   view=v; if(id) curId=id;
-  {const nv=({testerel:'testes',testegrupo:'testes',testetela:'testes',vaga:'home',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas'})[v]||v;document.querySelectorAll('nav.main button').forEach(b=>b.classList.toggle('on',b.dataset.go===nv))}
+  {const nv=({testerel:'testes',testegrupo:'testes',testetela:'testes',grafoview:'grafologia',vaga:'home',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas'})[v]||v;document.querySelectorAll('nav.main button').forEach(b=>b.classList.toggle('on',b.dataset.go===nv))}
   {const ht=document.querySelector('header.top');if(ht)ht.classList.remove('open')}
   document.body.classList.toggle('present',v==='testetela');
   window.scrollTo(0,0);
-  ({home:vHome,nova:vNova,convite:vConvite,candidato:vCandidato,aceite:vAceite,candsala:vCandSala,sala:vSala,parecer:vParecer,comparar:vComparar,lgpd:vLgpd,modelos:vModelos,vaga:vVaga,entrevistas:vEntrevistas,testes:vTestes,testerel:vTesteRel,tcand:vTCand,twelcome:vTWelcome,ttest:vTTest,tdone:vTDone,login:vLogin,pendente:vPendente,novasenha:vNovaSenha,carregando:vCarregando,adm:vAdm,gjoin:vGJoin,testegrupo:vTesteGrupo,testetela:vTesteTela}[v]||vHome)();
+  ({home:vHome,nova:vNova,convite:vConvite,candidato:vCandidato,aceite:vAceite,candsala:vCandSala,sala:vSala,parecer:vParecer,comparar:vComparar,lgpd:vLgpd,modelos:vModelos,vaga:vVaga,entrevistas:vEntrevistas,testes:vTestes,testerel:vTesteRel,tcand:vTCand,twelcome:vTWelcome,ttest:vTTest,tdone:vTDone,login:vLogin,pendente:vPendente,novasenha:vNovaSenha,carregando:vCarregando,adm:vAdm,gjoin:vGJoin,testegrupo:vTesteGrupo,testetela:vTesteTela,grafologia:vGrafo,grafoview:vGrafoView}[v]||vHome)();
 }
 
 /* ---------- splash ---------- */
@@ -629,7 +637,7 @@ function go(v,id){
 })();
 
 /* ---------- HOME ---------- */
-function icon(n){const p={plus:'M12 5v14M5 12h14',key:'M15 7a3 3 0 1 1-3 3M12 10l-7 7v3h3l1-1v-2h2v-2h2l1-1',cam:'M15 10l5-3v10l-5-3M3 7h12v10H3z',play:'M7 5l12 7-12 7z',pause:'M7 5h4v14H7zM13 5h4v14h-4z',spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',copy:'M9 9h11v11H9zM5 15V4h11',check:'M5 12l5 5 9-10',stop:'M6 6h12v12H6z',next:'M5 5l9 7-9 7zM17 5v14',refresh:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',home:'M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5',clip:'M9 3h6v4H9zM8 5H5v16h14V5h-3M9 12h6M9 16h4',bars:'M5 20V11M12 20V4M19 20v-6M3 20h18',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',shield:'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',menu:'M4 6h16M4 12h16M4 18h16',screen:'M3 4h18v12H3zM8 20h8M12 16v4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 6v1',qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z'}[n]||'';return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`}
+function icon(n){const p={plus:'M12 5v14M5 12h14',key:'M15 7a3 3 0 1 1-3 3M12 10l-7 7v3h3l1-1v-2h2v-2h2l1-1',cam:'M15 10l5-3v10l-5-3M3 7h12v10H3z',play:'M7 5l12 7-12 7z',pause:'M7 5h4v14H7zM13 5h4v14h-4z',spark:'M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z',copy:'M9 9h11v11H9zM5 15V4h11',check:'M5 12l5 5 9-10',stop:'M6 6h12v12H6z',next:'M5 5l9 7-9 7zM17 5v14',refresh:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',pen:'M4 20h4L19 9l-4-4L4 16zM14 6l4 4',home:'M3 11l9-8 9 8M5 9.5V20h5v-6h4v6h5V9.5',clip:'M9 3h6v4H9zM8 5H5v16h14V5h-3M9 12h6M9 16h4',bars:'M5 20V11M12 20V4M19 20v-6M3 20h18',layers:'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',shield:'M12 3l8 3v6c0 5-3.4 8-8 9-4.6-1-8-4-8-9V6z',logout:'M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11',menu:'M4 6h16M4 12h16M4 18h16',screen:'M3 4h18v12H3zM8 20h8M12 16v4',users:'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 12 0v1M16 3.5a4 4 0 0 1 0 7M18 14a6 6 0 0 1 4 6v1',qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3z'}[n]||'';return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${p}"/></svg>`}
 
 function vagaOf(i){return S.vagas.find(v=>v.id===i.vagaId)}
 function stPill(i){return i.status==='concluida'?'<span class="pill ok">Concluída</span>':i.status==='em_andamento'?'<span class="pill terra"><span class="dot rec"></span>Em andamento</span>':'<span class="pill gray">Agendada</span>'}
@@ -2465,11 +2473,11 @@ async function vTDone(){
 
 /* ---------- contas, ADM e dados na nuvem ---------- */
 var ME=null, CFG={}, EMP=null, cloudReady=false, clSent={}, clPushing=false, clErrShown=false;
-const AREAS=[['nova','Nova vaga'],['entrevistas','Entrevistas'],['testes','Testes'],['comparar','Comparar'],['modelos','Modelos'],['lgpd','Configurações']];
-const VIEW_AREA={nova:'nova',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas',entrevistas:'entrevistas',testes:'testes',testerel:'testes',testegrupo:'testes',testetela:'testes',comparar:'comparar',modelos:'modelos',lgpd:'lgpd'};
+const AREAS=[['nova','Nova vaga'],['entrevistas','Entrevistas'],['testes','Testes'],['grafologia','Análise grafológica'],['comparar','Comparar'],['modelos','Modelos'],['lgpd','Configurações']];
+const VIEW_AREA={nova:'nova',convite:'entrevistas',sala:'entrevistas',parecer:'entrevistas',entrevistas:'entrevistas',testes:'testes',testerel:'testes',testegrupo:'testes',testetela:'testes',grafologia:'grafologia',grafoview:'grafologia',comparar:'comparar',modelos:'modelos',lgpd:'lgpd'};
 const AUTH_VIEWS=['login','pendente','novasenha','carregando'];
-const CL_COLS=[['templates','modelo'],['vagas','vaga'],['interviews','entrevista'],['consents','consentimento']];
-const SAFE_PULL=['home','entrevistas','comparar','vaga','testes','adm','testegrupo'];
+const CL_COLS=[['templates','modelo'],['vagas','vaga'],['interviews','entrevista'],['consents','consentimento'],['grafos','grafologia']];
+const SAFE_PULL=['home','entrevistas','comparar','vaga','testes','adm','testegrupo','grafoview'];
 function isAdm(){return !!(ME&&ME.papel==='adm'&&ME.situacao==='aprovado')}
 function areaOn(a){return isAdm()||!(CFG.areas&&CFG.areas[a]===false)}
 function testOn(t){return isAdm()||!(CFG.testes&&CFG.testes[t]===false)}
@@ -2507,7 +2515,7 @@ async function cloudPull(first){
     const local=load()||seed(); if(EMP.nome&&EMP.nome!=='Sua Empresa')local.settings.empresa=EMP.nome;
     S=local; clSent={}; cloudReady=true; await cloudPush(); return true;
   }
-  const s={templates:[],vagas:[],interviews:[],consents:[],settings:{empresa:EMP.nome||'Sua Empresa',contato:'',retencao:90,site:siteBase()}};
+  const s={templates:[],vagas:[],interviews:[],consents:[],grafos:[],settings:{empresa:EMP.nome||'Sua Empresa',contato:'',retencao:90,site:siteBase()}};
   for(const r of data){const c=CL_COLS.find(x=>x[1]===r.tipo);if(c)s[c[0]].push(r.dados);else if(r.tipo==='ajustes')Object.assign(s.settings,r.dados);else if(r.tipo==='cultura')s.cult=r.dados.v}
   const by=k=>(a,b)=>(a[k]||0)-(b[k]||0); s.vagas.sort(by('createdAt')); s.interviews.sort(by('createdAt'));
   if(EMP.nome&&EMP.nome!=='Sua Empresa')s.settings.empresa=EMP.nome;
@@ -2529,7 +2537,7 @@ function renderNav(){
   let adm=nav.querySelector('[data-go=adm]');
   if(isAdm()&&!adm){adm=document.createElement('button');adm.dataset.go='adm';nav.appendChild(adm)}
   if(adm){adm.hidden=!isAdm();adm.innerHTML=`<span class="nav-ic">${icon('shield')}</span><span>Administração</span>`+(renderNav.pend?` <span class="pill terra" style="padding:1px 7px;margin-left:auto">${renderNav.pend}</span>`:'')}
-  const NI={home:'home',nova:'plus',entrevistas:'cam',testes:'clip',comparar:'bars',modelos:'layers',lgpd:'gear',adm:'shield'};
+  const NI={home:'home',nova:'plus',entrevistas:'cam',testes:'clip',comparar:'bars',modelos:'layers',lgpd:'gear',adm:'shield',grafologia:'pen'};
   nav.querySelectorAll('button[data-go]').forEach(b=>{if(!b.querySelector('.nav-ic')){const t=b.innerHTML;b.innerHTML=`<span class="nav-ic">${icon(NI[b.dataset.go]||'home')}</span><span>${t}</span>`}});
   let tg=document.querySelector('#navToggle');
   if(!tg){tg=document.createElement('button');tg.id='navToggle';tg.setAttribute('aria-label','Abrir menu');tg.innerHTML=icon('menu');tg.onclick=()=>document.querySelector('header.top').classList.toggle('open');nav.parentNode.insertBefore(tg,nav)}
@@ -2786,6 +2794,85 @@ function vHomeHead(){
   return `<div class="pg-head"><div><div class="pg-eyebrow">${esc(dt.charAt(0).toUpperCase()+dt.slice(1))}</div><h1>${sau}${nome?', '+esc(nome):''}</h1><p class="muted">Este é o resumo dos processos seletivos ${S.settings.empresa&&S.settings.empresa!=='Sua Empresa'?'da '+esc(S.settings.empresa):'da sua empresa'}.</p></div>
     <div class="row">${areaOn('testes')?`<button class="btn" data-go="testes">${icon('clip')} Enviar testes</button>`:''}${areaOn('nova')?`<button class="btn primary" data-go="nova">${icon('plus')} Nova vaga</button>`:''}</div></div>
   <div class="kpis">${K('key',S.vagas.length,'Vagas',null)}${K('cam',ent,'Entrevistas a fazer','entrevistas')}${K('check',con,'Entrevistas concluídas','entrevistas')}${K('clip',tr+(T.length-tr?` <small style="font-size:15px;color:var(--muted);font-weight:700">/ ${T.length}</small>`:''),'Testes respondidos','testes')}</div>`;
+}
+
+/* ---------- análise grafológica (técnica auxiliar) ---------- */
+let grImgs=[], grBusy=false;
+function grList(){if(!S.grafos)S.grafos=[];return S.grafos}
+async function grResize(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const mx=1800,k=Math.min(1,mx/Math.max(img.naturalWidth,img.naturalHeight)),cv=document.createElement('canvas');
+    cv.width=Math.round(img.naturalWidth*k);cv.height=Math.round(img.naturalHeight*k);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0,cv.width,cv.height);
+    const d=cv.toDataURL('image/jpeg',.85);return {media_type:'image/jpeg',data:d.split(',')[1],preview:d}}
+  finally{URL.revokeObjectURL(url)}
+}
+const GR_PROMPT=`Você é um analista grafológico que apoia recrutadores no Brasil. A grafologia é usada aqui apenas como técnica AUXILIAR, sem validação científica: tudo o que você disser deve ser hipótese a confirmar em entrevista, nunca conclusão.
+Analise as imagens de uma redação manuscrita de um candidato. Considere o conjunto: tamanho e proporção das letras, inclinação, pressão aparente do traço, espaçamento entre letras, palavras e linhas, margens, direção das linhas, ligação entre letras, forma (angulosa ou arredondada), ritmo e regularidade, velocidade aparente, legibilidade e assinatura (se houver). Analise também o CONTEÚDO do texto (organização das ideias, clareza, argumentação, ortografia e gramática).
+Regras: escreva em português do Brasil, linguagem simples e profissional; use "pode indicar", "sugere", "vale investigar"; NÃO faça inferências sobre saúde física ou mental, gravidez, idade, gênero, orientação sexual, religião, política, etnia ou classe social; NÃO recomende aprovar ou reprovar. As perguntas devem ser comportamentais (pedir situações reais vividas pelo candidato), abertas e respeitosas.
+Se a imagem estiver ilegível ou não for uma escrita à mão, diga isso em "legivel": false e explique em "visao_geral".
+Responda APENAS com JSON neste formato:
+{"legivel":true,"qualidade_imagem":"boa|regular|ruim","visao_geral":"3 a 5 frases sobre a impressão geral do conjunto","caracteristicas":[{"aspecto":"Tamanho da letra","observado":"o que se vê","leitura":"o que a grafologia costuma associar, como hipótese"}],"hipoteses":[{"hipotese":"frase curta","base":"traços que sustentam","forca":"fraca|moderada","perguntas":["pergunta 1","pergunta 2"]}],"conteudo":{"resumo":"1 a 2 frases","organizacao":"…","clareza":"…","ortografia":"…","pontos_fortes":["…"],"pontos_atencao":["…"]},"transcricao":"transcrição fiel do texto, se legível"}
+Traga de 8 a 12 características e de 4 a 6 hipóteses, cada uma com 2 ou 3 perguntas.`;
+function vGrafo(){
+  const L=[...grList()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)), vagas=[...new Set(S.vagas.map(v=>v.nome))];
+  app.innerHTML=`<div class="pg-head"><div><div class="pg-eyebrow">Técnica auxiliar</div><h1>Análise grafológica</h1><p class="muted">Envie a foto ou o escaneamento da redação. A Nuance interpreta o conjunto e sugere hipóteses com perguntas para você confirmar na entrevista.</p></div></div>
+  <div class="grid2" style="align-items:start">
+    <section class="card stack"><h2>Nova análise</h2>
+      <div><label class="f" for="grN">Nome do candidato</label><input type="text" id="grN" placeholder="Ex.: Mariana Souza"></div>
+      <div><label class="f" for="grV">Vaga (opcional)</label><input type="text" id="grV" list="grVl" placeholder="Escolha uma vaga ou escreva"><datalist id="grVl">${vagas.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
+      <div><label class="f">Redação (até 3 páginas)</label>
+        <label class="gr-drop" for="grF"><input type="file" id="grF" accept="image/jpeg,image/png,image/webp,image/heic,image/*" multiple><span class="kpi-ic" style="margin:0">${icon('pen')}</span><span><b>Escolher fotos ou imagens escaneadas</b><br><span class="xs muted">JPG ou PNG, bem iluminadas, com a folha inteira e sem sombra</span></span></label>
+        <div class="gr-thumbs" id="grT">${grImgs.map((g,i)=>`<div class="gr-th"><img src="${g.preview}" alt="Página ${i+1}"><button data-grx="${i}" aria-label="Remover página ${i+1}">×</button></div>`).join('')}</div></div>
+      <p class="xs muted" style="margin:0">A imagem não fica guardada: só o resultado da análise. Lembre de avisar o candidato que a redação será analisada.</p>
+      <p id="grE" class="small" style="color:#A3301E;min-height:18px;margin:0"></p>
+      <button class="btn primary" id="grGo">${icon('spark')} Analisar redação</button>
+    </section>
+    <section class="card stack"><h2>Como usar</h2><div class="stack small">
+      <div><b>1. Foto boa faz diferença.</b> Folha inteira, reta, com boa luz e sem sombra. Caneta escura ajuda.</div>
+      <div><b>2. Leia como hipótese.</b> A grafologia não tem validação científica para prever desempenho. Use o resultado só para preparar perguntas.</div>
+      <div><b>3. Confirme na entrevista.</b> Cada hipótese vem com perguntas comportamentais. O que vale é o que o candidato conta e demonstra.</div>
+      <div><b>4. Nunca reprove pela letra.</b> Decisões devem se apoiar em entrevista, testes e experiência.</div></div></section>
+  </div>
+  <section class="card" style="margin-top:16px"><div class="row" style="margin-bottom:6px"><h2>Análises feitas</h2><span class="pill gray">${L.length}</span></div>
+    ${L.length?L.map(g=>`<div class="list-item"><span class="avatar">${esc(initials(g.candidato))}</span><div style="flex:1;min-width:200px"><b>${esc(g.candidato)}</b> ${g.result&&g.result.legivel===false?'<span class="pill warn">Ilegível</span>':''}<div class="small muted">${g.vaga?esc(g.vaga)+' · ':''}${esc(new Date(g.createdAt).toLocaleDateString('pt-BR'))} · ${g.paginas||1} página${(g.paginas||1)>1?'s':''}</div></div><div class="row" style="gap:6px"><button class="btn sm dark" data-go="grafoview" data-id="${esc(g.id)}">Ver análise</button><button class="btn sm ghost" data-grdel="${esc(g.id)}">Excluir</button></div></div>`).join(''):'<p class="muted">Nenhuma análise ainda.</p>'}
+  </section>`;
+  $('#grF').onchange=async e=>{const fs=[...e.target.files].slice(0,3-grImgs.length);for(const f of fs){try{grImgs.push(await grResize(f))}catch(x){toast('Não consegui abrir uma das imagens. Use JPG ou PNG.')}}const n=$('#grN').value,v=$('#grV').value;vGrafo();$('#grN').value=n;$('#grV').value=v};
+  app.querySelectorAll('[data-grx]').forEach(b=>b.onclick=()=>{const n=$('#grN').value,v=$('#grV').value;grImgs.splice(+b.dataset.grx,1);vGrafo();$('#grN').value=n;$('#grV').value=v});
+  app.querySelectorAll('[data-grdel]').forEach(b=>b.onclick=()=>confirmBox('Excluir esta análise?','Excluir',()=>{S.grafos=grList().filter(x=>x.id!==b.dataset.grdel);save();toast('Análise excluída');vGrafo()}));
+  $('#grGo').onclick=grRun;
+}
+async function grRun(){
+  if(grBusy)return; const nome=$('#grN').value.trim(), vaga=$('#grV').value.trim(), err=$('#grE');
+  if(nome.length<2)return err.textContent='Informe o nome do candidato.';
+  if(!grImgs.length)return err.textContent='Escolha pelo menos uma foto da redação.';
+  grBusy=true; const b=$('#grGo'); b.disabled=true; b.innerHTML='<span class="spin"></span> Analisando… pode levar até 1 minuto';
+  try{
+    const r=await remoteAi(GR_PROMPT+`\nCandidato: ${nome}${vaga?'. Vaga: '+vaga:''}.`,true,grImgs.map(g=>({media_type:g.media_type,data:g.data})));
+    if(!r||typeof r!=='object')throw {code:'bad'};
+    const g={id:'g'+Date.now().toString(36),candidato:nome,vaga,createdAt:Date.now(),paginas:grImgs.length,by:ME&&ME.nome,result:r};
+    grList().push(g); save(); grImgs=[]; grBusy=false; go('grafoview',g.id);
+  }catch(e){grBusy=false;b.disabled=false;b.innerHTML=icon('spark')+' Analisar redação';
+    err.textContent=e&&e.code==='bad_images'?'As imagens estão grandes demais ou num formato não aceito. Tente fotos JPG.':e&&e.code==='missing_key'?'A IA ainda não foi ativada no Supabase.':e&&e.code==='rate_limited'?'Muitas análises seguidas. Espere um minuto e tente de novo.':e&&e.code==='bad'?'A IA não conseguiu ler a redação. Tente uma foto mais nítida.':'Não consegui analisar agora. Confira a internet e tente de novo.'}
+}
+function vGrafoView(){
+  const g=grList().find(x=>x.id===curId); if(!g)return go('grafologia'); const r=g.result||{};
+  const li=a=>(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const fo={fraca:'<span class="pill gray">Hipótese fraca</span>',moderada:'<span class="pill terra">Hipótese moderada</span>'};
+  app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" data-go="grafologia">← Análise grafológica</button><span class="spacer"></span><button class="btn sm ghost" id="grCp">${icon('copy')} Copiar perguntas</button><button class="btn sm ghost" onclick="window.print()">Imprimir</button></div>
+  <section class="card" style="margin-bottom:16px"><div class="row"><span class="avatar">${esc(initials(g.candidato))}</span><div style="flex:1;min-width:200px"><h1 style="font-size:24px">${esc(g.candidato)}</h1><div class="small muted">${g.vaga?esc(g.vaga)+' · ':''}analisado em ${esc(new Date(g.createdAt).toLocaleDateString('pt-BR'))}${g.by?' por '+esc(g.by):''} · ${g.paginas||1} página${(g.paginas||1)>1?'s':''} · imagem ${esc(r.qualidade_imagem||'—')}</div></div></div>
+    ${r.legivel===false?'<div class="hl" style="margin-top:14px;background:var(--warn-l)"><b>Não foi possível ler a redação.</b> Tente uma foto mais nítida, com a folha inteira e boa luz.</div>':''}
+    <p style="margin-top:14px;font-size:16px;line-height:1.6">${esc(r.visao_geral||'')}</p>
+    <p class="xs muted" style="margin-top:10px">Técnica auxiliar, sem validação científica. As hipóteses servem só para orientar perguntas: confirme na entrevista e nunca decida pela letra.</p></section>
+  ${(r.hipoteses||[]).length?`<section class="card" style="margin-bottom:16px"><h2 style="margin-bottom:6px">Hipóteses e perguntas para confirmar</h2>${r.hipoteses.map((h,i)=>`<div class="gr-hip"><div class="row"><b style="font-size:16px">${i+1}. ${esc(h.hipotese)}</b>${fo[h.forca]||''}</div><p class="small muted" style="margin:4px 0 8px">Base no traçado: ${esc(h.base||'')}</p><ul class="gr-q">${li(h.perguntas)}</ul></div>`).join('')}</section>`:''}
+  <div class="grid2" style="align-items:start">
+    ${(r.caracteristicas||[]).length?`<section class="card"><h2 style="margin-bottom:8px">Características da escrita</h2><div class="tablewrap"><table class="cmp"><thead><tr><th>Aspecto</th><th>Observado</th><th>Leitura possível</th></tr></thead><tbody>${r.caracteristicas.map(c=>`<tr><td><b>${esc(c.aspecto)}</b></td><td>${esc(c.observado)}</td><td>${esc(c.leitura)}</td></tr>`).join('')}</tbody></table></div></section>`:''}
+    ${r.conteudo?`<section class="card stack"><h2>Conteúdo da redação</h2><p>${esc(r.conteudo.resumo||'')}</p>
+      <div class="small"><b>Organização:</b> ${esc(r.conteudo.organizacao||'—')}</div><div class="small"><b>Clareza:</b> ${esc(r.conteudo.clareza||'—')}</div><div class="small"><b>Ortografia e gramática:</b> ${esc(r.conteudo.ortografia||'—')}</div>
+      <div class="grid2"><div><b class="small">Pontos fortes</b><ul class="small">${li(r.conteudo.pontos_fortes)}</ul></div><div><b class="small">Pontos de atenção</b><ul class="small">${li(r.conteudo.pontos_atencao)}</ul></div></div></section>`:''}
+  </div>
+  ${r.transcricao?`<details class="card" style="margin-top:16px"><summary><b>Transcrição do texto</b></summary><p style="white-space:pre-wrap;margin-top:10px">${esc(r.transcricao)}</p></details>`:''}`;
+  $('#grCp').onclick=()=>copy(`Perguntas para ${g.candidato}${g.vaga?' ('+g.vaga+')':''}\n\n`+(r.hipoteses||[]).map((h,i)=>`${i+1}. ${h.hipotese}\n`+(h.perguntas||[]).map(q=>'   • '+q).join('\n')).join('\n\n'));
 }
 
 applyMode(); if(isCand()) go(candHome()); else authBoot();

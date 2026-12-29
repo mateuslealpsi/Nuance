@@ -85,3 +85,10 @@ Indícios de emoção são hipóteses para orientar perguntas, nunca critério d
 - Tela do grupo: quem entrou/respondeu e uma tabela comparando os resultados. "Encerrar grupo" para de aceitar pessoas novas. Limite de 500 por grupo.
 - Banco: tabela `test_groups` (RLS por empresa), coluna `test_invites.grupo`, funções `nuance_get_group` e `nuance_join_group` (anon). Migração `nuance_grupos_qr`.
 - Biblioteca de QR: `assets/qrcode.js` (qrcode-generator, MIT).
+
+## Análise grafológica (técnica auxiliar, dez/2026)
+
+- Menu "Grafologia": o recrutador envia até 3 fotos/escaneamentos da redação manuscrita; a IA (função `nuance-ai`, agora aceita `images`) devolve visão geral, características da escrita, hipóteses com perguntas comportamentais para confirmar na entrevista, análise do conteúdo e transcrição.
+- A imagem não é guardada; só o resultado (tabela `registros`, tipo `grafologia`).
+- Usada como técnica auxiliar (sem validação científica): o prompt proíbe inferências sobre saúde, gravidez, idade, gênero, religião, política, etnia e não recomenda aprovar/reprovar.
+- Visão: Anthropic (imagem base64) ou Groq (modelos Llama 4 com visão).

@@ -15,6 +15,8 @@ const MAX_PROMPT = 40000;
 const PER_IP_PER_MIN = 60;
 const PER_DAY = 8000;
 const GROQ_MODELS = ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
+const GROQ_VISION = ["meta-llama/llama-4-scout-17b-16e-instruct", "meta-llama/llama-4-maverick-17b-128e-instruct"];
+type Img = { media_type: string; data: string };
 const WHISPER_MODELS = ["whisper-large-v3", "whisper-large-v3-turbo"];
 const STUN = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
 
@@ -100,21 +102,22 @@ async function transcribe(audio: File, prompt: string) {
   return last;
 }
 
-async function callAnthropic(key: string, system: string, prompt: string, maxTokens: number) {
+async function callAnthropic(key: string, system: string, prompt: string, maxTokens: number, images: Img[] = []) {
   const model = Deno.env.get("NUANCE_MODEL") ?? "claude-sonnet-5-5";
   const r = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: "user", content: prompt }] }),
+    body: JSON.stringify({ model, max_tokens: maxTokens, system, messages: [{ role: "user", content: images.length ? [...images.map((i) => ({ type: "image", source: { type: "base64", media_type: i.media_type, data: i.data } })), { type: "text", text: prompt }] : prompt }] }),
   });
   if (!r.ok) return { status: r.status, err: await r.text() };
   const out = await r.json();
   return { text: (out.content ?? []).filter((c: { type: string }) => c.type === "text").map((c: { text: string }) => c.text).join("") };
 }
 
-async function callGroq(key: string, system: string, prompt: string, maxTokens: number, wantJson: boolean) {
+async function callGroq(key: string, system: string, prompt: string, maxTokens: number, wantJson: boolean, images: Img[] = []) {
   const custom = Deno.env.get("NUANCE_MODEL");
-  const models = custom ? [custom, ...GROQ_MODELS.filter((m) => m !== custom)] : GROQ_MODELS;
+  const models = images.length ? GROQ_VISION : custom ? [custom, ...GROQ_MODELS.filter((m) => m !== custom)] : GROQ_MODELS;
+  const userContent = images.length ? [{ type: "text", text: prompt }, ...images.map((i) => ({ type: "image_url", image_url: { url: `data:${i.media_type};base64,${i.data}` } }))] : prompt;
   let last = { status: 500, err: "no_model" } as { status: number; err: string };
   for (const model of models) {
     const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -122,8 +125,8 @@ async function callGroq(key: string, system: string, prompt: string, maxTokens: 
       headers: { "Authorization": `Bearer ${key}`, "content-type": "application/json" },
       body: JSON.stringify({
         model, max_tokens: maxTokens, temperature: 0.4,
-        messages: [{ role: "system", content: system }, { role: "user", content: prompt }],
-        ...(wantJson ? { response_format: { type: "json_object" } } : {}),
+        messages: [{ role: "system", content: system }, { role: "user", content: userContent }],
+        ...(wantJson && !images.length ? { response_format: { type: "json_object" } } : {}),
       }),
     });
     if (r.ok) { const out = await r.json(); return { text: out.choices?.[0]?.message?.content ?? "" }; }
@@ -152,7 +155,7 @@ Deno.serve(async (req) => {
     return json({ error: r.error }, r.status === 429 ? 429 : r.status === 503 ? 503 : 502, origin);
   }
 
-  let body: { prompt?: string; json?: boolean; max_tokens?: number; action?: string };
+  let body: { prompt?: string; json?: boolean; max_tokens?: number; action?: string; images?: Img[] };
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400, origin); }
 
   if (body.action === "ice") return json(await iceServers(), 200, origin);
@@ -167,12 +170,14 @@ Deno.serve(async (req) => {
   if (!prompt || prompt.length > MAX_PROMPT) return json({ error: "bad_prompt" }, 400, origin);
   if (await rateLimited(ip)) return json({ error: "rate_limited" }, 429, origin);
 
+  const images: Img[] = Array.isArray(body.images) ? body.images : [];
+  if (images.length > 4 || images.some((i) => !i || !/^image\/(jpeg|png|webp)$/.test(String(i.media_type)) || typeof i.data !== "string" || i.data.length > 3_000_000 || !/^[A-Za-z0-9+/=]+$/.test(i.data))) return json({ error: "bad_images" }, 400, origin);
   const wantJson = !!body.json;
   const system = "Você é o assistente do Nuance, uma plataforma de entrevistas de emprego no Brasil. Responda sempre em português do Brasil." + (wantJson ? " Responda APENAS com um objeto JSON válido, sem texto antes ou depois e sem blocos de código." : "");
   const maxTokens = Math.min(Number(body.max_tokens) || 2000, 4000);
   const res = provider === "anthropic"
-    ? await callAnthropic(aKey!, system, prompt, maxTokens)
-    : await callGroq(gKey!, system, prompt, maxTokens, wantJson);
+    ? await callAnthropic(aKey!, system, prompt, maxTokens, images)
+    : await callGroq(gKey!, system, prompt, maxTokens, wantJson, images);
 
   if ("text" in res) return json({ text: res.text, provider }, 200, origin);
   console.error("provider_error", provider, res.status, String(res.err).slice(0, 500));
