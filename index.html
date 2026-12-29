@@ -399,7 +399,7 @@ body:not(.cand):not(.present) nav.main #navUser button{width:36px;min-height:36p
     <path class="sp-b" d="M 347 115 C 450 115 533 188 533 280 C 533 310 524 338 504 369 L 532 455 Q 539 474 521 463 L 434 411 C 408 421 375 425 349 425 C 251 425 171 362 171 276 C 171 185 250 115 347 115 Z" fill="#F4AA91"/>
     <path class="sp-i" d="M 230 47 C 330 47 408 120 408 217 C 408 314 325 390 224 390 C 198 390 171 385 149 375 L 63 433 Q 46 444 51 424 L 73 337 C 42 303 27 260 27 219 C 27 120 114 47 230 47 Z" fill="#E2603B" clip-path="url(#spClip)"/>
   </svg>
-  <div class="wordmark" aria-label="nuance"></div>
+  <div class="wordmark" aria-label="Nuance"></div>
   <div class="tagline">Entrevistas com mais percepção</div>
 </div>
 
@@ -412,7 +412,7 @@ body:not(.cand):not(.present) nav.main #navUser button{width:36px;min-height:36p
         <path d="M 347 115 C 450 115 533 188 533 280 C 533 310 524 338 504 369 L 532 455 Q 539 474 521 463 L 434 411 C 408 421 375 425 349 425 C 251 425 171 362 171 276 C 171 185 250 115 347 115 Z" fill="#F4AA91"/>
         <path d="M 230 47 C 330 47 408 120 408 217 C 408 314 325 390 224 390 C 198 390 171 385 149 375 L 63 433 Q 46 444 51 424 L 73 337 C 42 303 27 260 27 219 C 27 120 114 47 230 47 Z" fill="#E2603B" clip-path="url(#hdClip)"/>
       </svg>
-      nuance
+      Nuance
     </button>
     <nav class="main" aria-label="Principal">
       <button data-go="home">Início</button>
@@ -631,7 +631,7 @@ function go(v,id){
 
 /* ---------- splash ---------- */
 (function(){
-  const wm=$('.wordmark'); 'nuance'.split('').forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch;s.style.animationDelay=(1.05+i*.07)+'s';wm.appendChild(s)});
+  const wm=$('.wordmark'); 'Nuance'.split('').forEach((ch,i)=>{const s=document.createElement('span');s.textContent=ch;s.style.animationDelay=(1.05+i*.07)+'s';wm.appendChild(s)});
   const sp=$('#splash'); const hide=()=>sp.classList.add('hide');
   sp.addEventListener('click',hide); setTimeout(hide,3000);
 })();
@@ -2571,7 +2571,7 @@ async function afterLogin(){
   if(isAdm()){const {count}=await sb.from('perfis').select('id',{count:'exact',head:true}).eq('situacao','pendente');renderNav.pend=count||0}
   applyMode(); renderNav(); txSync(); go('home');
 }
-function authCard(inner){return `<div class="card stack" style="max-width:440px;margin:32px auto;padding:28px"><div style="display:flex;align-items:center;gap:10px;justify-content:center"><div style="width:46px">${logoSVG('auClip'+Math.random().toString(36).slice(2,6))}</div><b style="font-size:26px;letter-spacing:-.5px">nuance</b></div>${inner}</div>`}
+function authCard(inner){return `<div class="card stack" style="max-width:440px;margin:32px auto;padding:28px"><div style="display:flex;align-items:center;gap:10px;justify-content:center"><div style="width:46px">${logoSVG('auClip'+Math.random().toString(36).slice(2,6))}</div><b style="font-size:26px;letter-spacing:-.5px">Nuance</b></div>${inner}</div>`}
 function vCarregando(){app.innerHTML=authCard('<p class="muted" style="text-align:center"><span class="spin"></span> Carregando…</p>')}
 function vLogin(){
   const mode=vLogin.mode||'entrar';
@@ -2824,15 +2824,12 @@ function vGrafo(){
       <div><label class="f">Redação (até 3 páginas)</label>
         <label class="gr-drop" for="grF"><input type="file" id="grF" accept="image/jpeg,image/png,image/webp,image/heic,image/*" multiple><span class="kpi-ic" style="margin:0">${icon('pen')}</span><span><b>Escolher fotos ou imagens escaneadas</b><br><span class="xs muted">JPG ou PNG, bem iluminadas, com a folha inteira e sem sombra</span></span></label>
         <div class="gr-thumbs" id="grT">${grImgs.map((g,i)=>`<div class="gr-th"><img src="${g.preview}" alt="Página ${i+1}"><button data-grx="${i}" aria-label="Remover página ${i+1}">×</button></div>`).join('')}</div></div>
-      <p class="xs muted" style="margin:0">A imagem não fica guardada: só o resultado da análise. Lembre de avisar o candidato que a redação será analisada.</p>
       <p id="grE" class="small" style="color:#A3301E;min-height:18px;margin:0"></p>
       <button class="btn primary" id="grGo">${icon('spark')} Analisar redação</button>
     </section>
     <section class="card stack"><h2>Como usar</h2><div class="stack small">
       <div><b>1. Foto boa faz diferença.</b> Folha inteira, reta, com boa luz e sem sombra. Caneta escura ajuda.</div>
-      <div><b>2. Leia como hipótese.</b> A grafologia não tem validação científica para prever desempenho. Use o resultado só para preparar perguntas.</div>
-      <div><b>3. Confirme na entrevista.</b> Cada hipótese vem com perguntas comportamentais. O que vale é o que o candidato conta e demonstra.</div>
-      <div><b>4. Nunca reprove pela letra.</b> Decisões devem se apoiar em entrevista, testes e experiência.</div></div></section>
+      <div><b>2. Confirme na entrevista.</b> Cada hipótese vem com perguntas comportamentais. O que vale é o que o candidato conta e demonstra.</div></div></section>
   </div>
   <section class="card" style="margin-top:16px"><div class="row" style="margin-bottom:6px"><h2>Análises feitas</h2><span class="pill gray">${L.length}</span></div>
     ${L.length?L.map(g=>`<div class="list-item"><span class="avatar">${esc(initials(g.candidato))}</span><div style="flex:1;min-width:200px"><b>${esc(g.candidato)}</b> ${g.result&&g.result.legivel===false?'<span class="pill warn">Ilegível</span>':''}<div class="small muted">${g.vaga?esc(g.vaga)+' · ':''}${esc(new Date(g.createdAt).toLocaleDateString('pt-BR'))} · ${g.paginas||1} página${(g.paginas||1)>1?'s':''}</div></div><div class="row" style="gap:6px"><button class="btn sm dark" data-go="grafoview" data-id="${esc(g.id)}">Ver análise</button><button class="btn sm ghost" data-grdel="${esc(g.id)}">Excluir</button></div></div>`).join(''):'<p class="muted">Nenhuma análise ainda.</p>'}
@@ -2862,8 +2859,7 @@ function vGrafoView(){
   app.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn sm ghost" data-go="grafologia">← Análise grafológica</button><span class="spacer"></span><button class="btn sm ghost" id="grCp">${icon('copy')} Copiar perguntas</button><button class="btn sm ghost" onclick="window.print()">Imprimir</button></div>
   <section class="card" style="margin-bottom:16px"><div class="row"><span class="avatar">${esc(initials(g.candidato))}</span><div style="flex:1;min-width:200px"><h1 style="font-size:24px">${esc(g.candidato)}</h1><div class="small muted">${g.vaga?esc(g.vaga)+' · ':''}analisado em ${esc(new Date(g.createdAt).toLocaleDateString('pt-BR'))}${g.by?' por '+esc(g.by):''} · ${g.paginas||1} página${(g.paginas||1)>1?'s':''} · imagem ${esc(r.qualidade_imagem||'—')}</div></div></div>
     ${r.legivel===false?'<div class="hl" style="margin-top:14px;background:var(--warn-l)"><b>Não foi possível ler a redação.</b> Tente uma foto mais nítida, com a folha inteira e boa luz.</div>':''}
-    <p style="margin-top:14px;font-size:16px;line-height:1.6">${esc(r.visao_geral||'')}</p>
-    <p class="xs muted" style="margin-top:10px">Técnica auxiliar, sem validação científica. As hipóteses servem só para orientar perguntas: confirme na entrevista e nunca decida pela letra.</p></section>
+    <p style="margin-top:14px;font-size:16px;line-height:1.6">${esc(r.visao_geral||'')}</p></section>
   ${(r.hipoteses||[]).length?`<section class="card" style="margin-bottom:16px"><h2 style="margin-bottom:6px">Hipóteses e perguntas para confirmar</h2>${r.hipoteses.map((h,i)=>`<div class="gr-hip"><div class="row"><b style="font-size:16px">${i+1}. ${esc(h.hipotese)}</b>${fo[h.forca]||''}</div><p class="small muted" style="margin:4px 0 8px">Base no traçado: ${esc(h.base||'')}</p><ul class="gr-q">${li(h.perguntas)}</ul></div>`).join('')}</section>`:''}
   <div class="grid2" style="align-items:start">
     ${(r.caracteristicas||[]).length?`<section class="card"><h2 style="margin-bottom:8px">Características da escrita</h2><div class="tablewrap"><table class="cmp"><thead><tr><th>Aspecto</th><th>Observado</th><th>Leitura possível</th></tr></thead><tbody>${r.caracteristicas.map(c=>`<tr><td><b>${esc(c.aspecto)}</b></td><td>${esc(c.observado)}</td><td>${esc(c.leitura)}</td></tr>`).join('')}</tbody></table></div></section>`:''}

@@ -12,8 +12,8 @@ consentimento, parecer no modelo da empresa). Protótipo em um arquivo (`index.h
 - Login obrigatório para recrutadores; tela ADM (só o Mateus) aprova contas e escolhe o que fica liberado para todos. Dados por empresa no Supabase (ver README).
 - ADM: conta do Mateus (criada em 28/12/2026). Site URL do Supabase Auth já aponta para o site.
 - Testes: envio individual (código) ou grupo com QR code (todos do mesmo cargo na mesma lista). Ver README.
-- Grafologia: o Mateus quer como técnica auxiliar (sabe que não é reconhecida). Sem caixa de consentimento (pedido dele); a imagem não é guardada.
-- Logo/wordmark em minúsculas (“nuance”); em textos, “Nuance”.
+- Grafologia: o Mateus quer como técnica auxiliar (sabe que não é reconhecida). Sem caixa de consentimento nem avisos na tela (pedido dele); a imagem não é guardada.
+- Nome com N maiúsculo em tudo, inclusive no logo do site (“Nuance”), por decisão do Mateus (29/12/2026).
 - Plano futuro: vender para várias empresas, cada recrutador vê só os candidatos da própria empresa.
 - Demonstração: sala de Ana Souza; código de teste do candidato NU-7Q4K.
 
