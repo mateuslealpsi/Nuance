@@ -393,6 +393,12 @@ body:not(.cand):not(.present) nav.main #navUser button{width:36px;min-height:36p
 .gr-q{margin:0;padding-left:20px}.gr-q li{margin:4px 0;line-height:1.5}
 @media print{header.top{display:none!important}main{margin:0!important;padding:0!important}.btn{display:none!important}.card{box-shadow:none!important;break-inside:avoid}}
 .gr-ev{background:#FCFBF9;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 4px}.gr-evi{padding:6px 0;border-top:1px solid var(--line)}.gr-evi:first-of-type{border-top:0;padding-top:0}
+.cmp-sec td{background:#F6F2EE!important;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--terra-d);padding:8px 12px!important}
+.cmp-sub b{font-weight:600;color:var(--ink2);padding-left:10px}
+.cmp-bar{display:inline-block;width:70px;height:8px;background:#F0EBE5;border-radius:99px;overflow:hidden;vertical-align:middle;margin-right:6px}.cmp-bar i{display:block;height:100%;border-radius:99px}
+.cmp-link{border:0;background:none;color:var(--terra-d);font-weight:700;font-size:12px;text-decoration:underline;padding:0 0 0 4px;cursor:pointer}
+.cmp-ul{margin:0 0 6px;padding-left:16px;font-size:13px}.cmp-ul li{margin:2px 0}
+.cmp-people{display:grid;gap:8px;max-height:360px;overflow:auto;padding-right:2px}
 </style>
 </head>
 <body>
@@ -2067,22 +2073,65 @@ function fallbackParecer(i){
 
 /* ---------- COMPARAR ---------- */
 function vComparar(){
-  const vagas=S.vagas;
-  let sel=vComparar.sel&&vagas.some(v=>v.id===vComparar.sel)?vComparar.sel:(vagas[0]||{}).id;
-  const list=S.interviews.filter(i=>i.vagaId===sel&&i.status==='concluida'&&i.features.comparativo!==false);
-  const comps=[...new Set(list.flatMap(i=>i.competencias.map(c=>c.nome)))];
-  const avg=i=>{const t=i.competencias.filter(c=>c.nivel==='tem').length,m=i.competencias.filter(c=>c.nivel==='melhorar').length;return `<span class="lv tem">${t} tem</span> <span class="lv melhorar">${m} a melhorar</span>`};
-  app.innerHTML=`<div class="row" style="margin-bottom:16px"><h1>Comparar candidatos</h1></div>
-  <div class="card stack">
-    <div style="max-width:360px"><label class="f" for="cmpV">Vaga</label><select id="cmpV">${vagas.map(v=>`<option value="${v.id}" ${v.id===sel?'selected':''}>${esc(v.nome)}</option>`).join('')}</select></div>
-    ${list.length?`<div class="tablewrap"><table class="cmp"><thead><tr><th>Competência</th>${list.map(i=>`<th><button class="btn sm ghost" data-go="parecer" data-id="${i.id}">${esc(i.candidato)}</button></th>`).join('')}</tr></thead><tbody>
-      ${comps.map(c=>`<tr><td><b>${esc(c)}</b></td>${list.map(i=>{const x=i.competencias.find(k=>k.nome===c);return `<td>${x&&x.nivel?`<span class="lv ${x.nivel}">${NIVEL_CURTO[x.nivel]}</span>`:x&&x.sug?`<span class="lv sem">Sugestão: ${NIVEL_CURTO[x.sug.nivel]}</span>`:'<span class="muted small">sem avaliação</span>'}</td>`}).join('')}</tr>`).join('')}
-      <tr><td><b>Resumo</b></td>${list.map(i=>`<td>${avg(i)}</td>`).join('')}</tr>
-      <tr><td class="small muted">Duração</td>${list.map(i=>`<td class="small">${fmt(i.duracao)}</td>`).join('')}</tr>
-      <tr><td class="small muted">Comentários de pares</td>${list.map(i=>`<td class="small">${i.pares.length}</td>`).join('')}</tr>
-    </tbody></table></div><p class="xs muted">O comparativo usa a avaliação final de cada competência. Indícios de emoção não entram na comparação.</p>`:'<p class="muted">Nenhuma entrevista concluída para esta vaga ainda.</p>'}
-  </div>`;
-  $('#cmpV').onchange=e=>{vComparar.sel=e.target.value;vComparar()};
+  const nk=n=>String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+  const P=new Map(), get=n=>{const k=nk(n);if(!k)return null;if(!P.has(k))P.set(k,{k,nome:String(n).trim(),cargos:new Set(),ents:[],tests:{},grafos:[]});return P.get(k)};
+  for(const i of S.interviews){if(i.status!=='concluida'||(i.features&&i.features.comparativo===false))continue;const p=get(i.candidato);if(!p)continue;const v=(S.vagas.find(x=>x.id===i.vagaId)||{}).nome||i.vaga;if(v)p.cargos.add(v);p.ents.push(i)}
+  for(const x of txList()){if(x.status!=='respondido'||!x.result)continue;let r;try{r=txParsePayload(x.result)}catch(e){continue}const p=get(x.nome);if(!p)continue;if(x.vaga)p.cargos.add(x.vaga);if(x.grupo){const g=txGroups().find(y=>y.code===x.grupo);p.cargos.add('Grupo: '+(g?g.nome:x.grupo))}
+    const sc=txScore(r);for(const t of r.t){const old=p.tests[t];if(!old||String(x.resultAt)>String(old.x.resultAt))p.tests[t]={s:sc,x}}}
+  for(const g of grList()){const p=get(g.candidato);if(!p)continue;if(g.vaga)p.cargos.add(g.vaga);p.grafos.push(g)}
+  const all=[...P.values()].sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  const cargos=[...new Set(all.flatMap(p=>[...p.cargos]))].sort((a,b)=>a.localeCompare(b,'pt'));
+  const st=vComparar.st||(vComparar.st={cargo:'',sel:null,what:null,q:''});
+  if(st.cargo&&!cargos.includes(st.cargo))st.cargo='';
+  const pool=all.filter(p=>!st.cargo||p.cargos.has(st.cargo));
+  if(!st.sel)st.sel=new Set(pool.slice(0,4).map(p=>p.k));
+  const sel=pool.filter(p=>st.sel.has(p.k));
+  const M=[['ent','Entrevista por competência']].concat(TXO.split('').map(t=>[t,TXT[t].l])).concat([['grafo','Análise grafológica']]);
+  const has=(p,m)=>m==='ent'?p.ents.length>0:m==='grafo'?p.grafos.length>0:!!p.tests[m];
+  if(!st.what)st.what=new Set(M.map(m=>m[0]).filter(m=>pool.some(p=>has(p,m))));
+  const W=M.filter(m=>st.what.has(m[0]));
+  const dash='<span class="muted small">—</span>';
+  const rows=[];
+  const sec=t=>rows.push(`<tr class="cmp-sec"><td colspan="${sel.length+1}">${esc(t)}</td></tr>`);
+  const row=(label,f,cls='')=>rows.push(`<tr><td class="${cls}"><b>${esc(label)}</b></td>${sel.map(p=>`<td>${f(p)||dash}</td>`).join('')}</tr>`);
+  for(const [m,label] of W){
+    if(m==='ent'){sec(label);const last=p=>p.ents.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
+      const comps=[...new Set(sel.flatMap(p=>{const i=last(p);return i?i.competencias.map(c=>c.nome):[]}))];
+      comps.forEach(c=>row(c,p=>{const i=last(p);const x=i&&i.competencias.find(k=>k.nome===c);return x&&x.nivel?`<span class="lv ${x.nivel}">${NIVEL_CURTO[x.nivel]}</span>`:x&&x.sug?`<span class="lv sem">Sugestão: ${NIVEL_CURTO[x.sug.nivel]}</span>`:''}));
+      row('Resumo',p=>{const i=last(p);if(!i)return '';const t=i.competencias.filter(c=>c.nivel==='tem').length,mm=i.competencias.filter(c=>c.nivel==='melhorar').length;return `<span class="lv tem">${t} tem</span> <span class="lv melhorar">${mm} a melhorar</span> <button class="btn sm ghost" data-go="parecer" data-id="${i.id}" style="margin-top:6px">Parecer</button>`});
+      continue}
+    if(m==='grafo'){sec(label);row('Principais hipóteses',p=>{const g=p.grafos.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];if(!g)return '';const H=((g.result||{}).hipoteses||[]).slice(0,4);return `<ul class="cmp-ul">${H.map(h=>`<li>${esc(h.hipotese)}</li>`).join('')}</ul><button class="btn sm ghost" data-go="grafoview" data-id="${esc(g.id)}">Ver análise</button>`});continue}
+    sec(label); const T=p=>p.tests[m], rel=p=>`<button class="cmp-link" data-go="testerel" data-id="${esc(T(p).x.code)}">relatório</button>`;
+    if(m==='b'){row('Fator mais marcante',p=>{if(!T(p))return '';const o=T(p).s.b.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);return `<b>${esc(TXF[o[0][1]])}</b> ${rel(p)}`});
+      TXF.forEach((f,i)=>row(f,p=>T(p)?`<div class="cmp-bar"><i style="width:${(T(p).s.b[i]-1)/4*100}%;background:${TXFC[i]}"></i></div><span class="small">${T(p).s.b[i].toFixed(1).replace('.',',')}</span>`:'','cmp-sub'))}
+    else if(m==='d'){row('Estilo predominante',p=>{if(!T(p))return '';const c=T(p).s.d,mx=Math.max(...Object.values(c));return `<b>${Object.keys(c).filter(k=>c[k]===mx).map(k=>TXDN[k]).join(' + ')}</b> ${rel(p)}<div class="xs muted">D ${c.D} · I ${c.I} · S ${c.S} · C ${c.C}</div>`})}
+    else if(m==='j'){row('Respostas mais eficazes',p=>{if(!T(p))return '';const j=T(p).s.j,v=Math.round(j.reduce((a,b)=>a+b,0)/(j.length*3)*100);return `<b style="font-size:18px">${v}%</b> ${rel(p)}`})}
+    else if(m==='m'){row('O que mais pesa',p=>{if(!T(p))return '';const o=T(p).s.m.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]);return `<b>${esc(TXD.MOT[o[0][1]][0])}</b><div class="small">${esc(TXD.MOT[o[1][1]][0])}</div> ${rel(p)}`})}
+    else if(m==='f'){row('Proximidade com a cultura',p=>{if(!T(p))return '';if(!S.cult)return '<span class="small muted">defina a cultura em Testes</span>';const f=T(p).s.f,c=S.cult.slice();while(c.length<f.length)c.push(3);return `<b style="font-size:18px">${Math.round(100-f.reduce((a,v,i)=>a+Math.abs(v-c[i]),0)/f.length*25)}%</b> ${rel(p)}`})}
+    else if(TXKB[m]){row('Acertos',p=>{if(!T(p))return '';const k=T(p).s[m],tot=k.reduce((a,b)=>a+b,0);return `<b style="font-size:18px">${tot}/${k.length}</b> ${rel(p)}`});
+      row('Por nível',p=>{if(!T(p))return '';const k=T(p).s[m],B=TXKB[m],L=['Fácil','Médio','Difícil','Muito difícil'];return `<div class="xs">${[1,2,3,4].map(lv=>{const ix=B.map((q,i)=>(q[4]||1)===lv?i:-1).filter(i=>i>=0);return `${L[lv-1]}: <b>${ix.filter(i=>k[i]).length}/${ix.length}</b>`}).join('<br>')}</div>`},'cmp-sub')}
+  }
+  app.innerHTML=`<div class="pg-head"><div><div class="pg-eyebrow">Análise</div><h1>Comparar candidatos</h1><p class="muted">Escolha quem e o que comparar: entrevista, testes e grafologia, de um cargo, de um grupo ou de candidatos avulsos.</p></div></div>
+  <div class="grid2" style="align-items:start;margin-bottom:16px">
+    <section class="card stack"><h2>Quem comparar</h2>
+      <div><label class="f" for="cmpC">Cargo ou grupo</label><select id="cmpC"><option value="">Todos os candidatos</option>${cargos.map(c=>`<option ${c===st.cargo?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
+      ${pool.length>8?`<input type="text" id="cmpQ" placeholder="Buscar candidato" value="${esc(st.q)}">`:''}
+      <div class="cmp-people" id="cmpP">${pool.length?pool.filter(p=>!st.q||nk(p.nome).includes(nk(st.q))).map(p=>`<label class="tx-chk" for="cp-${esc(p.k)}"><input type="checkbox" id="cp-${esc(p.k)}" data-ck="${esc(p.k)}" ${st.sel.has(p.k)?'checked':''}><span><b>${esc(p.nome)}</b><br><span class="xs muted">${esc([...p.cargos].join(' · ')||'Avulso')} · ${M.filter(m=>has(p,m[0])).length} avaliação${M.filter(m=>has(p,m[0])).length===1?'':'ões'}</span></span></label>`).join(''):'<p class="muted small">Ainda não há candidatos com entrevista concluída, teste respondido ou análise grafológica.</p>'}</div>
+      ${pool.length?`<div class="row"><button class="btn sm ghost" id="cmpAll">Selecionar todos</button><button class="btn sm ghost" id="cmpNone">Limpar</button><span class="small muted">${sel.length} selecionado${sel.length===1?'':'s'}</span></div>`:''}
+    </section>
+    <section class="card stack"><h2>O que comparar</h2>
+      <div class="tx-checks">${M.map(([m,l])=>{const n=pool.filter(p=>has(p,m)).length;return `<label class="tx-chk" for="cw-${m}" style="${n?'':'opacity:.55'}"><input type="checkbox" id="cw-${m}" data-cw="${m}" ${st.what.has(m)?'checked':''}><span><b>${esc(l)}</b><br><span class="xs muted">${n?n+' candidato'+(n===1?'':'s')+' com resultado':'sem resultados ainda'}</span></span></label>`}).join('')}</div>
+      <p class="xs muted" style="margin:0">Novos testes (como provas técnicas) aparecem aqui automaticamente.</p>
+    </section>
+  </div>
+  <section class="card">${sel.length&&W.length?`<div class="tablewrap"><table class="cmp cmp-big"><thead><tr><th style="min-width:180px">Avaliação</th>${sel.map(p=>`<th style="min-width:170px"><span style="font-size:13px;color:var(--ink);text-transform:none;letter-spacing:0">${esc(p.nome)}</span><div style="text-transform:none;letter-spacing:0;font-weight:600">${esc([...p.cargos][0]||'Avulso')}</div></th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>
+    <p class="xs muted" style="margin-top:10px">Mostra o resultado mais recente de cada avaliação. Indícios de emoção não entram na comparação.</p>`:`<p class="muted">${sel.length?'Escolha ao menos uma avaliação para comparar.':'Escolha ao menos um candidato para comparar.'}</p>`}</section>`;
+  $('#cmpC').onchange=e=>{st.cargo=e.target.value;st.sel=null;st.what=null;vComparar()};
+  if($('#cmpQ'))$('#cmpQ').oninput=e=>{st.q=e.target.value;vComparar();const q=$('#cmpQ');q.focus();q.setSelectionRange(q.value.length,q.value.length)};
+  app.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{c.checked?st.sel.add(c.dataset.ck):st.sel.delete(c.dataset.ck);vComparar()});
+  app.querySelectorAll('[data-cw]').forEach(c=>c.onchange=()=>{c.checked?st.what.add(c.dataset.cw):st.what.delete(c.dataset.cw);vComparar()});
+  if($('#cmpAll'))$('#cmpAll').onclick=()=>{pool.forEach(p=>st.sel.add(p.k));vComparar()};
+  if($('#cmpNone'))$('#cmpNone').onclick=()=>{st.sel.clear();vComparar()};
 }
 
 /* ---------- MODELOS DE PARECER ---------- */
