@@ -2811,6 +2811,14 @@ async function grResize(file){
     const d=cv.toDataURL('image/jpeg',.85);return {media_type:'image/jpeg',data:d.split(',')[1],preview:d}}
   finally{URL.revokeObjectURL(url)}
 }
+let grPdfLib=null;
+async function grPdf(file,max){
+  if(!grPdfLib){grPdfLib=await import(new URL('assets/pdfjs/pdf.min.mjs',location.href).href);grPdfLib.GlobalWorkerOptions.workerSrc=new URL('assets/pdfjs/pdf.worker.min.mjs',location.href).href}
+  const doc=await grPdfLib.getDocument({data:new Uint8Array(await file.arrayBuffer())}).promise, out=[];
+  for(let n=1;n<=Math.min(doc.numPages,max);n++){const pg=await doc.getPage(n),v1=pg.getViewport({scale:1}),k=Math.min(3,1800/Math.max(v1.width,v1.height)),vp=pg.getViewport({scale:k}),cv=document.createElement('canvas');cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);await pg.render({canvasContext:x,viewport:vp}).promise;const d=cv.toDataURL('image/jpeg',.85);out.push({media_type:'image/jpeg',data:d.split(',')[1],preview:d})}
+  if(doc.numPages>max)toast('O PDF tem '+doc.numPages+' páginas: usei as '+max+' primeiras.');
+  return out;
+}
 const GR_PROMPT=`Você é um analista grafológico que apoia recrutadores no Brasil. A grafologia é usada aqui apenas como técnica AUXILIAR, sem validação científica: tudo o que você disser deve ser hipótese a confirmar em entrevista, nunca conclusão.
 Analise as imagens de uma redação manuscrita de um candidato. Considere o conjunto: tamanho e proporção das letras, inclinação, pressão aparente do traço, espaçamento entre letras, palavras e linhas, margens, direção das linhas, ligação entre letras, forma (angulosa ou arredondada), ritmo e regularidade, velocidade aparente, legibilidade e assinatura (se houver). Analise também o CONTEÚDO do texto (organização das ideias, clareza, argumentação, ortografia e gramática).
 Regras: escreva em português do Brasil, linguagem simples e profissional; use "pode indicar", "sugere", "vale investigar"; NÃO faça inferências sobre saúde física ou mental, gravidez, idade, gênero, orientação sexual, religião, política, etnia ou classe social; NÃO recomende aprovar ou reprovar. As perguntas devem ser comportamentais (pedir situações reais vividas pelo candidato), abertas e respeitosas.
@@ -2820,13 +2828,13 @@ Responda APENAS com JSON neste formato:
 Traga de 8 a 12 características e de 4 a 6 hipóteses, cada uma com 2 ou 3 perguntas.`;
 function vGrafo(){
   const L=[...grList()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)), vagas=[...new Set(S.vagas.map(v=>v.nome))];
-  app.innerHTML=`<div class="pg-head"><div><div class="pg-eyebrow">Técnica auxiliar</div><h1>Análise grafológica</h1><p class="muted">Envie a foto ou o escaneamento da redação. A Nuance interpreta o conjunto e sugere hipóteses com perguntas para você confirmar na entrevista.</p></div></div>
+  app.innerHTML=`<div class="pg-head"><div><div class="pg-eyebrow">Técnica auxiliar</div><h1>Análise grafológica</h1><p class="muted">Envie o PDF, a foto ou o escaneamento da redação. A Nuance interpreta o conjunto e sugere hipóteses com perguntas para você confirmar na entrevista.</p></div></div>
   <div class="grid2" style="align-items:start">
     <section class="card stack"><h2>Nova análise</h2>
       <div><label class="f" for="grN">Nome do candidato</label><input type="text" id="grN" placeholder="Ex.: Mariana Souza"></div>
       <div><label class="f" for="grV">Vaga (opcional)</label><input type="text" id="grV" list="grVl" placeholder="Escolha uma vaga ou escreva"><datalist id="grVl">${vagas.map(v=>`<option value="${esc(v)}">`).join('')}</datalist></div>
       <div><label class="f">Redação (até 3 páginas)</label>
-        <label class="gr-drop" for="grF"><input type="file" id="grF" accept="image/jpeg,image/png,image/webp,image/heic,image/*" multiple><span class="kpi-ic" style="margin:0">${icon('pen')}</span><span><b>Escolher fotos ou imagens escaneadas</b><br><span class="xs muted">JPG ou PNG, bem iluminadas, com a folha inteira e sem sombra</span></span></label>
+        <label class="gr-drop" for="grF"><input type="file" id="grF" accept="application/pdf,.pdf,image/jpeg,image/png,image/webp,image/*" multiple><span class="kpi-ic" style="margin:0">${icon('pen')}</span><span><b>Escolher PDF, fotos ou imagens escaneadas</b><br><span class="xs muted">PDF, JPG ou PNG, com a folha inteira, boa luz e sem sombra</span></span></label>
         <div class="gr-thumbs" id="grT">${grImgs.map((g,i)=>`<div class="gr-th"><img src="${g.preview}" alt="Página ${i+1}"><button data-grx="${i}" aria-label="Remover página ${i+1}">×</button></div>`).join('')}</div></div>
       <p id="grE" class="small" style="color:#A3301E;min-height:18px;margin:0"></p>
       <button class="btn primary" id="grGo">${icon('spark')} Analisar redação</button>
@@ -2838,7 +2846,7 @@ function vGrafo(){
   <section class="card" style="margin-top:16px"><div class="row" style="margin-bottom:6px"><h2>Análises feitas</h2><span class="pill gray">${L.length}</span></div>
     ${L.length?L.map(g=>`<div class="list-item"><span class="avatar">${esc(initials(g.candidato))}</span><div style="flex:1;min-width:200px"><b>${esc(g.candidato)}</b> ${g.result&&g.result.legivel===false?'<span class="pill warn">Ilegível</span>':''}<div class="small muted">${g.vaga?esc(g.vaga)+' · ':''}${esc(new Date(g.createdAt).toLocaleDateString('pt-BR'))} · ${g.paginas||1} página${(g.paginas||1)>1?'s':''}</div></div><div class="row" style="gap:6px"><button class="btn sm dark" data-go="grafoview" data-id="${esc(g.id)}">Ver análise</button><button class="btn sm ghost" data-grdel="${esc(g.id)}">Excluir</button></div></div>`).join(''):'<p class="muted">Nenhuma análise ainda.</p>'}
   </section>`;
-  $('#grF').onchange=async e=>{const fs=[...e.target.files].slice(0,3-grImgs.length);for(const f of fs){try{grImgs.push(await grResize(f))}catch(x){toast('Não consegui abrir uma das imagens. Use JPG ou PNG.')}}const n=$('#grN').value,v=$('#grV').value;vGrafo();$('#grN').value=n;$('#grV').value=v};
+  $('#grF').onchange=async e=>{const fs=[...e.target.files].slice(0,3-grImgs.length);const box=$('.gr-drop b');if(box)box.textContent='Abrindo arquivos…';for(const f of [...e.target.files]){const left=3-grImgs.length;if(left<=0)break;try{if(f.type==='application/pdf'||/\.pdf$/i.test(f.name))grImgs.push(...await grPdf(f,left));else grImgs.push(await grResize(f))}catch(x){toast('Não consegui abrir “'+f.name+'”. Use PDF, JPG ou PNG.')}}const n=$('#grN').value,v=$('#grV').value;vGrafo();$('#grN').value=n;$('#grV').value=v};
   app.querySelectorAll('[data-grx]').forEach(b=>b.onclick=()=>{const n=$('#grN').value,v=$('#grV').value;grImgs.splice(+b.dataset.grx,1);vGrafo();$('#grN').value=n;$('#grV').value=v});
   app.querySelectorAll('[data-grdel]').forEach(b=>b.onclick=()=>confirmBox('Excluir esta análise?','Excluir',()=>{S.grafos=grList().filter(x=>x.id!==b.dataset.grdel);save();toast('Análise excluída');vGrafo()}));
   $('#grGo').onclick=grRun;

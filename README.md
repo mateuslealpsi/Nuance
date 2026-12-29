@@ -85,6 +85,7 @@ Indícios de emoção são hipóteses para orientar perguntas, nunca critério d
 - Tela do grupo: quem entrou/respondeu e uma tabela comparando os resultados. "Encerrar grupo" para de aceitar pessoas novas. Limite de 500 por grupo.
 - Banco: tabela `test_groups` (RLS por empresa), coluna `test_invites.grupo`, funções `nuance_get_group` e `nuance_join_group` (anon). Migração `nuance_grupos_qr`.
 - Biblioteca de QR: `assets/qrcode.js` (qrcode-generator, MIT).
+- Leitura de PDF na grafologia: `assets/pdfjs/` (pdf.js, Apache-2.0); as páginas viram imagens no navegador.
 
 ## Análise grafológica (técnica auxiliar, dez/2026)
 
