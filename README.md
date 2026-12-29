@@ -77,3 +77,11 @@ Indícios de emoção são hipóteses para orientar perguntas, nunca critério d
 - Os dados (vagas, entrevistas, modelos, consentimentos, configurações, perfil cultural) ficam na tabela `registros`, separados por `empresa_id`; todos os aprovados da mesma empresa veem os mesmos dados. Pronto para várias empresas no futuro (tabela `empresas`).
 - Testes enviados ficam em `test_invites` (por empresa). O candidato não faz login: usa `nuance_get_test` e `nuance_submit_test`.
 - Tabelas novas: `empresas`, `perfis`, `config_empresa`, `registros`, `test_invites` (todas com RLS). Migração `nuance_contas_empresa_testes`.
+
+## Grupos de avaliação com QR code (dez/2026)
+
+- Em Testes → "Grupo com QR code": o recrutador cria um grupo (cargo/turma), escolhe os testes e recebe QR code + link `#grupo/CODIGO` (imprimir cartaz, baixar PNG, copiar link).
+- O candidato escaneia, digita o nome, aceita o termo e responde no celular. Cada pessoa vira um convite em `test_invites` com `grupo` preenchido (código = código do grupo + 4 caracteres).
+- Tela do grupo: quem entrou/respondeu e uma tabela comparando os resultados. "Encerrar grupo" para de aceitar pessoas novas. Limite de 500 por grupo.
+- Banco: tabela `test_groups` (RLS por empresa), coluna `test_invites.grupo`, funções `nuance_get_group` e `nuance_join_group` (anon). Migração `nuance_grupos_qr`.
+- Biblioteca de QR: `assets/qrcode.js` (qrcode-generator, MIT).

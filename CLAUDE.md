@@ -11,6 +11,7 @@ consentimento, parecer no modelo da empresa). Protótipo em um arquivo (`index.h
 - GitHub: usuário mudou de `mateusdesleal-ops` para `mateuslealpsi` (dez/2026); repositório `mateuslealpsi/Nuance`.
 - Login obrigatório para recrutadores; tela ADM (só o Mateus) aprova contas e escolhe o que fica liberado para todos. Dados por empresa no Supabase (ver README).
 - ADM: conta do Mateus (criada em 28/12/2026). Site URL do Supabase Auth já aponta para o site.
+- Testes: envio individual (código) ou grupo com QR code (todos do mesmo cargo na mesma lista). Ver README.
 - Plano futuro: vender para várias empresas, cada recrutador vê só os candidatos da própria empresa.
 - Demonstração: sala de Ana Souza; código de teste do candidato NU-7Q4K.
 
